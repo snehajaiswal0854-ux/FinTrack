@@ -1,0 +1,529 @@
+/* ============================================================
+   FinTrack – responsive.css
+   Media queries for laptops, tablets and mobile phones.
+   This file is imported last, so its rules override base styles.
+   ============================================================ */
+
+/* ---------- Tablets and small laptops (<= 1024px) ----------
+   The sidebar becomes an off-canvas drawer. */
+
+@media (max-width: 1024px) {
+  .sidebar {
+    width: min(300px, 86vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 240ms ease, visibility 240ms ease;
+  }
+
+  .sidebar--open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .sidebar .sidebar__close {
+    display: inline-flex;
+  }
+
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background-color: var(--color-overlay);
+    animation: fadeIn 160ms ease;
+  }
+
+  .app-main {
+    margin-left: 0;
+  }
+
+  .navbar {
+    padding: 12px 24px;
+  }
+
+  .navbar .navbar__menu {
+    display: inline-flex;
+  }
+
+  .page-content {
+    padding: 22px 24px 44px;
+  }
+}
+
+/* ---------- Small tablets (<= 860px) ----------
+   Charts stack in one column. */
+
+@media (max-width: 860px) {
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart-box {
+    height: 260px;
+  }
+}
+
+/* ---------- Tablets portrait (<= 768px) ---------- */
+
+@media (max-width: 768px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 24px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .panel {
+    padding: 18px 18px;
+  }
+
+  .panel__head {
+    margin-bottom: 14px;
+  }
+
+  .page-content {
+    padding: 18px 16px 40px;
+  }
+
+  .navbar {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  /* Keep the page title and date inside the bar on narrow screens */
+  .navbar__left {
+    min-width: 0;
+  }
+
+  .navbar__left > div {
+    min-width: 0;
+  }
+
+  .navbar__page,
+  .navbar__date {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .filters-panel {
+    padding: 16px;
+  }
+}
+
+/* ---------- Tablets and phones: transaction table becomes cards (<= 900px) ---------- */
+
+@media (max-width: 900px) {
+  .table-wrap {
+    overflow-x: visible;
+  }
+
+  .tx-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .tx-table thead {
+    display: none;
+  }
+
+  .tx-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Each row is a small card with named grid areas */
+  .tx-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title title'
+      'category type'
+      'date amount'
+      'actions actions';
+    gap: 8px 12px;
+    padding: 14px;
+    background-color: var(--color-surface-strong);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tx-table tbody tr:hover {
+    background-color: var(--color-surface-strong);
+  }
+
+  .tx-table tbody td,
+  .tx-table th:first-child,
+  .tx-table td:first-child,
+  .tx-table th:last-child,
+  .tx-table td:last-child {
+    padding: 0;
+    border: none;
+  }
+
+  .tx-table td[data-label='Transaction'] {
+    grid-area: title;
+  }
+
+  .tx-table td[data-label='Category'] {
+    grid-area: category;
+    justify-self: start;
+  }
+
+  .tx-table td[data-label='Type'] {
+    grid-area: type;
+    justify-self: end;
+  }
+
+  .tx-table td[data-label='Date'] {
+    grid-area: date;
+    align-self: center;
+    font-size: 12.5px;
+  }
+
+  .tx-table td[data-label='Amount'] {
+    grid-area: amount;
+    align-self: center;
+    font-size: 16px;
+  }
+
+  .tx-table td[data-label='Actions'] {
+    grid-area: actions;
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--color-border);
+  }
+
+  /* Bigger tap targets on touch screens */
+  .tx-table td[data-label='Actions'] .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tx-desc {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+/* ---------- Tablets in card mode (721px–900px) ----------
+   Cards are wide, so the fields sit in two compact rows. */
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .tx-table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      'title title type amount'
+      'category date actions actions';
+    align-items: center;
+    gap: 10px 16px;
+    padding: 16px 18px;
+  }
+
+  .tx-table td[data-label='Date'] {
+    justify-self: start;
+  }
+
+  .tx-table td[data-label='Amount'] {
+    justify-self: end;
+  }
+
+  .tx-table td[data-label='Actions'] {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+}
+
+/* ---------- Phones (<= 560px) ---------- */
+
+@media (max-width: 560px) {
+  .hero {
+    padding: 22px 20px;
+    border-radius: 20px;
+  }
+
+  .hero__cta {
+    width: 100%;
+  }
+
+  .navbar__add-full {
+    display: none;
+  }
+
+  .navbar__actions {
+    gap: 8px;
+  }
+
+  .icon-btn.theme-toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .navbar__add-short {
+    display: inline;
+  }
+
+  .navbar__add {
+    min-height: 42px;
+    padding: 10px 14px;
+  }
+
+  .page-head > .btn {
+    width: 100%;
+  }
+
+  .page-head {
+    align-items: flex-start;
+  }
+
+  .filters-grid__actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .filters-grid__actions .btn {
+    width: 100%;
+  }
+
+  .field--search,
+  .field--category,
+  .field--type,
+  .field--date,
+  .field--sort {
+    flex: 1 1 100%;
+  }
+
+  /* Modal becomes a bottom sheet on phones */
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal {
+    max-width: none;
+    max-height: 92vh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+  }
+
+  /* The confirm dialog stays centered because it is small */
+  .modal-backdrop--confirm {
+    align-items: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop--confirm .modal {
+    max-width: 420px;
+    border-radius: var(--radius-lg);
+  }
+
+  .modal__header {
+    padding: 20px 18px 0;
+  }
+
+  .form {
+    padding: 16px 18px 22px;
+  }
+
+  .form__actions .btn {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .toast-stack {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+    max-width: none;
+  }
+
+  .recent-item {
+    gap: 10px;
+  }
+
+  .chart-box {
+    height: 240px;
+  }
+
+  .doughnut-wrap {
+    height: 200px;
+  }
+
+  .chart-empty {
+    min-height: 220px;
+  }
+}
+
+/* ---------- Small phones (<= 480px) ---------- */
+
+@media (max-width: 480px) {
+  .summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .summary-card {
+    gap: 8px;
+    padding: 14px 16px;
+  }
+
+  .summary-card__head {
+    gap: 8px;
+  }
+
+  .summary-card__icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .form__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    padding: 16px 14px;
+    border-radius: 18px;
+  }
+
+  .page-content {
+    padding: 16px 12px 36px;
+  }
+
+  .navbar {
+    padding: 10px 12px;
+  }
+
+  .filters-panel {
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .doughnut-center__value {
+    font-size: 15px;
+  }
+
+  .category-list__item {
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .category-list__amount {
+    min-width: 68px;
+  }
+
+  .brand-tagline {
+    max-width: 150px;
+  }
+
+  .form__actions {
+    flex-wrap: wrap;
+  }
+
+  .panel__head {
+    flex-wrap: wrap;
+  }
+
+  .doughnut-center__value {
+    max-width: 90%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Small phones (<= 380px, down to 320px) ---------- */
+
+@media (max-width: 380px) {
+  .navbar {
+    padding: 10px 10px;
+    gap: 6px;
+  }
+
+  .navbar__left {
+    gap: 8px;
+  }
+
+  /* The date is not essential on very small screens; the page title stays */
+  .navbar__date {
+    display: none;
+  }
+
+  .navbar__page {
+    font-size: 14.5px;
+  }
+
+  .navbar__actions {
+    gap: 6px;
+  }
+
+  .icon-btn.theme-toggle {
+    width: 38px;
+    height: 38px;
+  }
+
+  .navbar__add {
+    min-height: 38px;
+    padding: 8px 11px;
+    gap: 6px;
+  }
+
+  .page-content {
+    padding: 14px 10px 32px;
+  }
+
+  .hero {
+    padding: 18px 16px;
+    gap: 14px;
+  }
+
+  .summary-card {
+    padding: 14px;
+  }
+
+  .panel {
+    padding: 14px 12px;
+  }
+
+  .filters-panel {
+    padding: 12px;
+  }
+
+  .modal__header {
+    padding: 18px 14px 0;
+  }
+
+  .form {
+    padding: 14px 14px 20px;
+  }
+
+  .tx-table tbody tr {
+    padding: 12px;
+  }
+
+  .toast-stack {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+}
+
+/* ---------- Large desktops (>= 1440px) ---------- */
+
+@media (min-width: 1440px) {
+  .page-content {
+    padding: 28px 40px 56px;
+  }
+}

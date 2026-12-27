@@ -1,0 +1,403 @@
+/* ============================================================
+   FinTrack – dashboard.css
+   Welcome banner, summary cards, chart panels, category list
+   and the recent transactions list.
+   All colors come from the theme tokens in global.css, so the
+   dashboard follows Light Mode and Dark Mode automatically.
+   ============================================================ */
+
+/* ---------- Welcome banner ---------- */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 30px;
+  overflow: hidden;
+  color: var(--color-hero-ink);
+  /* Same background as the Current Balance card */
+  background-color: var(--color-emerald);
+  background-image: var(--grad-balance);
+  border: 1px solid var(--color-hero-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 44px -28px var(--color-emerald-glow);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+/* Subtle decorative ring, purely visual */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: -120px;
+  right: -90px;
+  width: 300px;
+  height: 300px;
+  border: 1px solid var(--color-hero-ring);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.hero__eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-hero-eyebrow);
+}
+
+.hero h1 {
+  margin-top: 8px;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 600;
+  color: var(--color-hero-ink);
+  overflow-wrap: anywhere;
+}
+
+.hero__date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13.5px;
+  color: var(--color-hero-muted);
+}
+
+.hero__text {
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: var(--color-hero-muted);
+}
+
+.hero__cta {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 12px 20px;
+  color: var(--color-hero-btn-ink);
+  background-color: var(--color-hero-btn-bg);
+  background-image: none;
+  box-shadow: 0 12px 26px -12px rgba(8, 18, 36, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.hero__cta:hover {
+  color: var(--color-hero-btn-ink);
+  background-color: var(--color-hero-btn-hover);
+  box-shadow: 0 16px 30px -12px rgba(8, 18, 36, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* ---------- Summary cards ---------- */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px 20px;
+  background-color: var(--color-surface);
+  background-image: var(--grad-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition), border-color var(--transition),
+    background-color var(--transition), transform var(--transition);
+}
+
+.summary-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
+
+.summary-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.summary-card__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: var(--color-chip-ink);
+  background-color: var(--color-icon-bg);
+  border-radius: 10px;
+}
+
+.summary-card__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.summary-card__value {
+  font-family: var(--font-display);
+  font-size: clamp(21px, 2vw, 27px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.summary-card__hint {
+  margin-top: -4px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.summary-card--income .summary-card__icon {
+  color: var(--color-emerald);
+  background-color: var(--color-emerald-soft);
+}
+
+.summary-card--expense .summary-card__icon {
+  color: var(--color-terracotta);
+  background-color: var(--color-terracotta-soft);
+}
+
+.summary-card--savings .summary-card__icon {
+  color: var(--color-amber);
+  background-color: var(--color-amber-soft);
+}
+
+/* Current balance is the key figure: bold navy gradient card with white text */
+.summary-card--balance {
+  background-color: var(--color-emerald);
+  background-image: var(--grad-balance);
+  border-color: transparent;
+  box-shadow: 0 20px 38px -22px var(--color-emerald-glow);
+}
+
+.summary-card--balance:hover {
+  border-color: transparent;
+  box-shadow: 0 24px 44px -20px var(--color-emerald-glow);
+}
+
+.summary-card--balance .summary-card__value {
+  color: #ffffff;
+}
+
+.summary-card--balance .summary-card__label,
+.summary-card--balance .summary-card__hint {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.summary-card--balance .summary-card__icon {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.summary-card__value.is-negative {
+  color: var(--color-terracotta);
+}
+
+/* ---------- Charts ---------- */
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.chart-box {
+  position: relative;
+  width: 100%;
+  height: 300px;
+}
+
+.doughnut-wrap {
+  position: relative;
+  width: 100%;
+  height: 210px;
+}
+
+/* Total shown in the middle of the doughnut */
+.doughnut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.doughnut-center__label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.doughnut-center__value {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Friendly message instead of an empty chart */
+.chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 240px;
+  padding: 20px;
+  text-align: center;
+  background-color: var(--color-empty-bg);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 16px;
+}
+
+/* ---------- Category list under the doughnut ---------- */
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+}
+
+.category-list__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px;
+  font-size: 13.5px;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.category-list__item:last-child {
+  border-bottom: none;
+}
+
+.category-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.category-list__name {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.category-list__percent {
+  font-size: 12.5px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.category-list__amount {
+  min-width: 76px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Recent transactions list ---------- */
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.recent-item:first-child {
+  padding-top: 4px;
+}
+
+.recent-item:last-child {
+  padding-bottom: 4px;
+  border-bottom: none;
+}
+
+.recent-item__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  color: var(--color-chip-ink);
+  background-color: var(--color-icon-bg);
+  border-radius: 12px;
+}
+
+.recent-item__icon--income {
+  color: var(--color-emerald);
+  background-color: var(--color-emerald-soft);
+}
+
+.recent-item__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.recent-item__title {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--color-muted);
+}
+
+.recent-item__amount {
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.recent-item__amount--income {
+  color: var(--color-emerald);
+}
+
+.recent-item__amount--expense {
+  color: var(--color-ink);
+}

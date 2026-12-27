@@ -1,0 +1,278 @@
+/* ============================================================
+   FinTrack – transactions.css
+   Page heading, filter panel, transaction table (desktop)
+   and the mobile card layout for table rows.
+   ============================================================ */
+
+/* ---------- Page heading ---------- */
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.page-head h1 {
+  margin-top: 6px;
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 600;
+}
+
+.page-head__text {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+/* ---------- Filters panel ---------- */
+
+.filters-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background-color: var(--color-surface);
+  background-image: var(--grad-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+/* Flex wrap lets filter fields reflow on smaller screens without media queries */
+.filters-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.field--search {
+  flex: 1 1 230px;
+}
+
+.field--category {
+  flex: 1 1 140px;
+}
+
+.field--type {
+  flex: 1 1 120px;
+}
+
+.field--date {
+  flex: 1 1 140px;
+}
+
+.field--sort {
+  flex: 1 1 130px;
+}
+
+.filters-grid__actions {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.filters-result {
+  font-size: 12.5px;
+  color: var(--color-muted);
+}
+
+.filters-result strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* ---------- Transaction table panel ---------- */
+
+.table-panel {
+  margin-top: 16px;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tx-table {
+  width: 100%;
+  min-width: 660px;
+  border-collapse: collapse;
+}
+
+.tx-table thead th {
+  padding: 10px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--color-chip-ink);
+  background-color: var(--color-chip-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tx-table thead th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.tx-table thead th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.tx-table tbody td {
+  padding: 14px 12px;
+  font-size: 14px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tx-table tbody tr {
+  transition: background-color var(--transition);
+}
+
+.tx-table tbody tr:hover {
+  background-color: var(--color-row-hover);
+}
+
+.tx-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tx-table th:first-child,
+.tx-table td:first-child {
+  padding-left: 4px;
+}
+
+.tx-table th:last-child,
+.tx-table td:last-child {
+  padding-right: 4px;
+}
+
+.tx-table__amount-col {
+  text-align: right !important;
+}
+
+.tx-table__actions-col {
+  text-align: right !important;
+}
+
+/* Transaction title cell: category icon + title + optional description */
+.tx-title-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tx-title-text {
+  min-width: 0;
+}
+
+.tx-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  color: var(--color-chip-ink);
+  background-color: var(--color-icon-bg);
+  border-radius: 11px;
+}
+
+.tx-icon--income {
+  color: var(--color-emerald);
+  background-color: var(--color-emerald-soft);
+}
+
+.tx-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tx-desc {
+  max-width: 260px;
+  margin-top: 1px;
+  font-size: 12.5px;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Small subtle pills for category and type */
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-chip-ink);
+  background-color: var(--color-chip-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.type-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.type-pill--income {
+  color: var(--color-emerald-dark);
+  background-color: var(--color-emerald-soft);
+}
+
+.type-pill--expense {
+  color: var(--color-expense-ink);
+  background-color: var(--color-terracotta-soft);
+}
+
+.tx-date {
+  white-space: nowrap;
+  color: var(--color-muted);
+}
+
+.tx-amount {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tx-amount--income {
+  color: var(--color-emerald);
+}
+
+.tx-amount--expense {
+  color: var(--color-ink);
+}
+
+.tx-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tx-actions .icon-btn {
+  display: inline-flex;
+}
