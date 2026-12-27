@@ -1,0 +1,600 @@
+/* ============================================================
+   FinTrack – datewise.css
+   Date presets, view tabs, date-wise history, running balance
+   and financial reports. Uses the existing theme tokens only.
+   ============================================================ */
+
+/* ---------- Date filter chips ---------- */
+
+.date-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.date-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.date-chip {
+  padding: 7px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-chip-ink);
+  background-color: var(--color-chip-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  transition: background-color var(--transition), border-color var(--transition),
+    color var(--transition), box-shadow var(--transition);
+}
+
+.date-chip:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-ink);
+}
+
+.date-chip.is-active {
+  color: var(--color-on-emerald);
+  background-color: var(--color-emerald);
+  background-image: var(--grad-btn);
+  border-color: transparent;
+  box-shadow: 0 10px 20px -14px var(--color-emerald-glow);
+}
+
+.date-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.date-inputs .field {
+  flex: 0 1 210px;
+}
+
+/* ---------- View tabs ---------- */
+
+.view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 5px;
+  background-color: var(--color-toggle-bg);
+  border-radius: 12px;
+}
+
+.view-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-muted);
+  border-radius: 9px;
+  transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+
+.view-tab:hover {
+  color: var(--color-ink);
+}
+
+.view-tab.is-active {
+  color: var(--color-emerald-dark);
+  background-color: var(--color-surface-strong);
+  background-image: var(--grad-card);
+  box-shadow: var(--shadow-sm), 0 0 0 1px var(--color-border);
+}
+
+/* ---------- Date-wise history ---------- */
+
+.day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.day-group {
+  overflow: hidden;
+  background-color: var(--color-surface-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.day-group:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.day-group__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 14px 16px;
+  background-color: var(--color-chip-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.day-group__date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.day-group__badge {
+  padding: 3px 9px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-chip-ink);
+  background-color: var(--color-surface-strong);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.day-group__meta {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.day-group__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+}
+
+.day-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 88px;
+}
+
+.day-stat dt {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.day-stat dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.day-stat--income dd {
+  color: var(--color-emerald-dark);
+}
+
+.day-stat--expense dd {
+  color: var(--color-expense-ink);
+}
+
+.day-stat--net.is-positive dd {
+  color: var(--color-emerald-dark);
+}
+
+.day-stat--net.is-negative dd {
+  color: var(--color-expense-ink);
+}
+
+.day-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.day-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+  border-left: 3px solid transparent;
+  transition: background-color var(--transition);
+}
+
+.day-row:last-child {
+  border-bottom: none;
+}
+
+.day-row:hover {
+  background-color: var(--color-row-hover);
+}
+
+/* Income rows use the emerald indicator, expense rows the terracotta one */
+.day-row--income {
+  border-left-color: var(--color-emerald);
+}
+
+.day-row--expense {
+  border-left-color: var(--color-terracotta);
+}
+
+.day-row__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.day-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 5px;
+}
+
+.day-row__time {
+  font-size: 12px;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.day-row__desc {
+  margin-top: 4px;
+}
+
+.day-row__amounts {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.day-row__amounts .tx-amount {
+  text-align: right;
+  font-size: 14.5px;
+}
+
+.day-row--income .tx-amount--income {
+  color: var(--color-emerald-dark);
+}
+
+.day-row--expense .tx-amount--expense {
+  color: var(--color-expense-ink);
+}
+
+.day-row__balance {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--color-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-row__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+/* ---------- Financial reports ---------- */
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.report-tile {
+  padding: 14px 16px;
+  background-color: var(--color-surface-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.report-tile__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.report-tile__value {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.report-tile--income .report-tile__value {
+  color: var(--color-emerald-dark);
+}
+
+.report-tile--expense .report-tile__value,
+.report-tile--net.is-negative .report-tile__value {
+  color: var(--color-expense-ink);
+}
+
+.report-section {
+  min-width: 0;
+}
+
+.report-section__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.report-section__sub {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--color-muted);
+}
+
+.report-table-wrap {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.report-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+.report-table thead th {
+  padding: 10px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--color-chip-ink);
+  background-color: var(--color-chip-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.report-table thead th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.report-table thead th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.report-table td {
+  padding: 11px 12px;
+  font-size: 13.5px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.report-table tbody tr {
+  transition: background-color var(--transition);
+}
+
+.report-table tbody tr:hover {
+  background-color: var(--color-row-hover);
+}
+
+.report-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.report-table .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-income {
+  font-weight: 600;
+  color: var(--color-emerald-dark);
+}
+
+.report-expense {
+  font-weight: 600;
+  color: var(--color-expense-ink);
+}
+
+.report-net {
+  font-weight: 600;
+}
+
+.report-month-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.report-month {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 15px;
+  background-color: var(--color-surface-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition);
+}
+
+.report-month:hover {
+  border-color: var(--color-border-strong);
+}
+
+.report-month__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+}
+
+.report-month__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.report-month__net {
+  font-size: 12.5px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-month__net strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.report-month__net.is-negative strong {
+  color: var(--color-expense-ink);
+}
+
+.report-bar-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.report-bar-row__label {
+  color: var(--color-muted);
+}
+
+.report-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  background-color: var(--color-chip-bg);
+  border-radius: 999px;
+}
+
+.report-bar__fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 999px;
+}
+
+.report-bar__fill--income {
+  background-color: var(--chart-income);
+}
+
+.report-bar__fill--expense {
+  background-color: var(--chart-expense);
+}
+
+.report-bar-row__value {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-bar-row--income .report-bar-row__value {
+  color: var(--color-emerald-dark);
+}
+
+.report-bar-row--expense .report-bar-row__value {
+  color: var(--color-expense-ink);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 768px) {
+  .report-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .report-tile {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .view-tabs {
+    width: 100%;
+  }
+
+  .view-tab {
+    flex: 1;
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+
+  .date-inputs .field {
+    flex: 1 1 100%;
+  }
+
+  .day-group__head {
+    padding: 12px 14px;
+  }
+
+  .day-group__stats {
+    width: 100%;
+    gap: 8px 14px;
+  }
+
+  .day-stat {
+    min-width: 78px;
+  }
+
+  .day-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px 10px;
+    padding: 12px 14px;
+  }
+
+  .day-row__amounts {
+    margin-left: auto;
+  }
+
+  .day-row__actions {
+    width: 100%;
+    justify-content: flex-end;
+    padding-top: 6px;
+    border-top: 1px dashed var(--color-border);
+  }
+
+  .day-row__actions .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .report-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .report-bar-row {
+    grid-template-columns: 62px minmax(0, 1fr) auto;
+    gap: 8px;
+    font-size: 12px;
+  }
+}

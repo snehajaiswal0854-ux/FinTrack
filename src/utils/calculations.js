@@ -69,8 +69,10 @@ export function formatDate(dateString) {
 }
 
 // Total income, total expenses and lifetime balance.
-// Formula: Current Balance = Total Income - Total Expenses
-export function getTotals(transactions = []) {
+// Formula: Current Balance = Opening Balance + Total Income - Total Expenses
+// The opening balance is money the user already owns, so it is never part of
+// the total income figure.
+export function getTotals(transactions = [], openingBalance = 0) {
   let totalIncome = 0;
   let totalExpenses = 0;
 
@@ -82,10 +84,16 @@ export function getTotals(transactions = []) {
   totalIncome = roundCurrency(totalIncome);
   totalExpenses = roundCurrency(totalExpenses);
 
+  const openingNumber = Number(openingBalance);
+  const opening = Number.isFinite(openingNumber)
+    ? roundCurrency(Math.max(0, openingNumber))
+    : 0;
+
   return {
     totalIncome,
     totalExpenses,
-    currentBalance: roundCurrency(totalIncome - totalExpenses),
+    openingBalance: opening,
+    currentBalance: roundCurrency(opening + totalIncome - totalExpenses),
   };
 }
 

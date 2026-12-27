@@ -9,6 +9,7 @@ import { ThemeProvider } from './context/ThemeContext.jsx';
 import './styles/global.css';
 import './styles/dashboard.css';
 import './styles/transactions.css';
+import './styles/datewise.css';
 import './styles/responsive.css';
 
 createRoot(document.getElementById('root')).render(

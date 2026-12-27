@@ -49,6 +49,9 @@ FinTrack/
 │   │   ├── SummaryCard.jsx         # One financial summary card
 │   │   ├── TransactionForm.jsx     # Add / edit modal with validation
 │   │   ├── TransactionTable.jsx    # Desktop table (becomes cards on mobile)
+│   │   ├── DateWiseHistory.jsx     # Date-wise history, daily totals, running balance
+│   │   ├── FinancialReports.jsx    # Daily breakdown and monthly summary reports
+│   │   ├── OpeningBalanceModal.jsx # Set / edit the Opening Balance
 │   │   ├── RecentTransactions.jsx  # Latest 5 transactions on the dashboard
 │   │   ├── ExpenseChart.jsx        # Chart.js doughnut + category list
 │   │   ├── IncomeExpenseChart.jsx  # Chart.js bar chart (last 6 months)
@@ -62,11 +65,13 @@ FinTrack/
 │   │   ├── calculations.js         # All financial math and formatting
 │   │   ├── chartTheme.js           # Reads theme CSS variables for Chart.js colors
 │   │   ├── storage.js              # LocalStorage read / write / validation
+│   │   ├── dateTracking.js         # Date filters, grouping, running balance, monthly summaries
 │   │   └── categories.js           # Expense and income categories
 │   └── styles/
 │       ├── global.css              # Light + Dark theme tokens, base, layout, sidebar, modals, forms, toasts
 │       ├── dashboard.css           # Hero, summary cards, charts, recent list
 │       ├── transactions.css        # Filters and transaction table
+│       ├── datewise.css            # Date presets, view tabs, date-wise history, reports
 │       └── responsive.css          # Media queries (imported last)
 ```
 
@@ -95,10 +100,19 @@ FinTrack/
   bar chart, Category-wise Expenses doughnut chart with amounts and percentages,
   Recent Transactions list, Quick Add button.
 - **Transactions**: add, edit, delete; search (title, category, description);
-  filter by category, type, from date and to date; sort newest / oldest;
-  count of shown results.
+  filter by category, type and date presets (All, Today, Yesterday, This week,
+  This month, Specific date, Custom range); sort newest / oldest; count of shown results.
+- **Date-wise tracking**: date-wise history grouped by real transaction date (newest
+  date first, time order inside a day), daily totals (received, spent, net change) and
+  the running balance after each transaction. The Transactions page has three views:
+  Date-wise, Table and Reports (daily breakdown plus monthly income vs expense summary).
+- **Opening Balance**: set or edit money the user already owns. Current Balance =
+  Opening Balance + Total Income − Total Expenses. It is saved under its own key and is
+  never counted as income or shown in charts or history.
+- **Running balance**: Opening Balance + cumulative income − cumulative expenses, in
+  date order (opening balance is treated as effective before the first transaction).
 - **Categories**: Food, Travel, Shopping, Bills, Education, Healthcare, Entertainment,
-  Rent, Other (expense) and Salary, Freelance, Other (income), each with an icon.
+  Rent, Other (expense) and Salary, Freelance, Family Support, Gift, Other (income), each with an icon.
 - **Charts**: update automatically when transactions change, show friendly empty states,
   and exclude income from the category breakdown.
 - **LocalStorage**: auto-save on add, edit, delete, clear; loaded on startup; invalid or

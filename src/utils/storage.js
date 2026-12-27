@@ -2,6 +2,7 @@
 // Transactions are saved as a JSON string under one key.
 
 const STORAGE_KEY = 'fintrack-transactions';
+const OPENING_BALANCE_KEY = 'fintrack-opening-balance';
 
 // Check that a stored item has the shape of a real transaction.
 // This protects the app from broken or hand-edited LocalStorage data.
@@ -63,6 +64,39 @@ export function saveTransactions(transactions) {
     return true;
   } catch (error) {
     console.warn('FinTrack: could not save transactions.', error);
+    return false;
+  }
+}
+
+// Read the Opening Balance from LocalStorage (its own key).
+// Returns a number of 0 or more, or null when nothing valid is saved yet.
+// The app then uses the default value of ₹0.
+export function loadOpeningBalance() {
+  try {
+    const rawValue = window.localStorage.getItem(OPENING_BALANCE_KEY);
+    if (rawValue === null) return null;
+
+    const parsedValue = JSON.parse(rawValue);
+    const amount = typeof parsedValue === 'number' ? parsedValue : Number(parsedValue);
+    if (!Number.isFinite(amount) || amount < 0) return null;
+
+    return Math.round((amount + Number.EPSILON) * 100) / 100;
+  } catch (error) {
+    console.warn('FinTrack: could not read the opening balance.', error);
+    return null;
+  }
+}
+
+// Write the Opening Balance to LocalStorage under its own key.
+// Returns true when the save worked, false when the browser blocked storage.
+export function saveOpeningBalance(value) {
+  try {
+    const amount = Number(value);
+    const safeAmount = Number.isFinite(amount) ? Math.max(0, Math.round((amount + Number.EPSILON) * 100) / 100) : 0;
+    window.localStorage.setItem(OPENING_BALANCE_KEY, JSON.stringify(safeAmount));
+    return true;
+  } catch (error) {
+    console.warn('FinTrack: could not save the opening balance.', error);
     return false;
   }
 }

@@ -1,11 +1,12 @@
 // FinTrack – dashboard page: greeting, summary cards, charts and recent activity.
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useExpenses } from '../context/ExpenseContext.jsx';
 import SummaryCard from '../components/SummaryCard.jsx';
 import RecentTransactions from '../components/RecentTransactions.jsx';
 import ExpenseChart from '../components/ExpenseChart.jsx';
 import IncomeExpenseChart from '../components/IncomeExpenseChart.jsx';
+import OpeningBalanceModal from '../components/OpeningBalanceModal.jsx';
 import Icon from '../components/Icon.jsx';
 import {
   formatCurrency,
@@ -23,11 +24,16 @@ function getGreeting() {
 }
 
 export default function Dashboard({ onAdd, onViewAll }) {
-  const { transactions } = useExpenses();
+  const { transactions, openingBalance } = useExpenses();
+  const [openingModalOpen, setOpeningModalOpen] = useState(false);
 
   // All totals are calculated from real transactions and update automatically.
-  // useMemo only recalculates when the transactions list changes.
-  const totals = useMemo(() => getTotals(transactions), [transactions]);
+  // useMemo only recalculates when the transactions list or opening balance changes.
+  // Current Balance = Opening Balance + Total Income - Total Expenses
+  const totals = useMemo(
+    () => getTotals(transactions, openingBalance),
+    [transactions, openingBalance]
+  );
   const monthly = useMemo(() => getMonthlyTotals(transactions), [transactions]);
   const recentTransactions = useMemo(
     () => sortTransactionsByDate(transactions, 'newest').slice(0, 5),
@@ -85,8 +91,18 @@ export default function Dashboard({ onAdd, onViewAll }) {
           value={formatCurrency(totals.currentBalance)}
           icon="wallet"
           tone="balance"
-          hint="Total income − total expenses"
+          hint={`Opening balance ${formatCurrency(openingBalance)} + income − expenses`}
           negative={totals.currentBalance < 0}
+          action={
+            <button
+              type="button"
+              className="opening-balance-btn"
+              onClick={() => setOpeningModalOpen(true)}
+            >
+              <Icon name="edit" size={13} />
+              Set Opening Balance
+            </button>
+          }
         />
         <SummaryCard
           label="Monthly Income"
@@ -132,6 +148,12 @@ export default function Dashboard({ onAdd, onViewAll }) {
         </header>
         <RecentTransactions transactions={recentTransactions} onAdd={onAdd} />
       </section>
+
+      {/* Modal to view or change the Opening Balance */}
+      <OpeningBalanceModal
+        open={openingModalOpen}
+        onClose={() => setOpeningModalOpen(false)}
+      />
     </div>
   );
 }

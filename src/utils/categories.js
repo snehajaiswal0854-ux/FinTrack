@@ -14,7 +14,7 @@ export const EXPENSE_CATEGORIES = [
 ];
 
 // Categories used for income transactions.
-export const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Other'];
+export const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Family Support', 'Gift', 'Other'];
 
 // Every category once, used by the category filter on the Transactions page.
 export const ALL_CATEGORIES = [...new Set([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES])];

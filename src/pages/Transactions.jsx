@@ -1,25 +1,43 @@
-// FinTrack – Transactions page: search, filter, sort and manage all records.
+// FinTrack – Transactions page: date-wise history, table view and reports.
+// Search, filters and sorting stay the same for every view.
 
 import { useMemo, useState } from 'react';
 import { useExpenses } from '../context/ExpenseContext.jsx';
 import TransactionTable from '../components/TransactionTable.jsx';
+import DateWiseHistory from '../components/DateWiseHistory.jsx';
+import FinancialReports from '../components/FinancialReports.jsx';
 import Icon from '../components/Icon.jsx';
 import { ALL_CATEGORIES } from '../utils/categories.js';
 import { sortTransactionsByDate } from '../utils/calculations.js';
+import {
+  DATE_PRESETS,
+  getDateRangeBounds,
+  isWithinDateRange,
+} from '../utils/dateTracking.js';
 
 // Default values for every filter control.
 const DEFAULT_FILTERS = {
   search: '',
   category: 'all',
   type: 'all',
+  datePreset: 'all',
+  specificDate: '',
   fromDate: '',
   toDate: '',
   sort: 'newest',
 };
 
+// The three ways to look at the same records. No data is changed by switching.
+const VIEWS = [
+  { id: 'datewise', label: 'Date-wise', icon: 'calendar' },
+  { id: 'table', label: 'Table', icon: 'transactions' },
+  { id: 'reports', label: 'Reports', icon: 'bars' },
+];
+
 export default function Transactions({ onAdd, onEdit, onRequestDelete }) {
-  const { transactions } = useExpenses();
+  const { transactions, openingBalance } = useExpenses();
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [view, setView] = useState('datewise');
 
   // Update one filter field without touching the others.
   const updateFilter = (field, value) => {
@@ -33,14 +51,18 @@ export default function Transactions({ onAdd, onEdit, onRequestDelete }) {
     filters.search.trim() !== '' ||
     filters.category !== 'all' ||
     filters.type !== 'all' ||
+    filters.datePreset !== 'all' ||
+    filters.specificDate !== '' ||
     filters.fromDate !== '' ||
     filters.toDate !== '' ||
     filters.sort !== 'newest';
 
-  // Apply search, category, type, date range and sorting.
+  // Apply search, category, type, date filter and sorting.
+  // Dates are compared as "YYYY-MM-DD" text, so no timezone shift can happen.
   // useMemo recalculates only when transactions or filters change.
   const filteredTransactions = useMemo(() => {
     const searchText = filters.search.trim().toLowerCase();
+    const bounds = getDateRangeBounds(filters.datePreset, filters);
 
     const matching = transactions.filter((transaction) => {
       const title = transaction.title.toLowerCase();
@@ -55,12 +77,9 @@ export default function Transactions({ onAdd, onEdit, onRequestDelete }) {
 
       const matchesCategory = filters.category === 'all' || transaction.category === filters.category;
       const matchesType = filters.type === 'all' || transaction.type === filters.type;
+      const matchesDate = isWithinDateRange(transaction.date, bounds);
 
-      // Dates are stored as "YYYY-MM-DD", so text comparison works like date comparison.
-      const matchesFromDate = filters.fromDate === '' || transaction.date >= filters.fromDate;
-      const matchesToDate = filters.toDate === '' || transaction.date <= filters.toDate;
-
-      return matchesSearch && matchesCategory && matchesType && matchesFromDate && matchesToDate;
+      return matchesSearch && matchesCategory && matchesType && matchesDate;
     });
 
     return sortTransactionsByDate(matching, filters.sort);
@@ -83,6 +102,75 @@ export default function Transactions({ onAdd, onEdit, onRequestDelete }) {
       </section>
 
       <section className="filters-panel" aria-label="Search and filters">
+        {/* Quick date filters */}
+        <div className="date-filter">
+          <span className="field__label" id="date-filter-label">
+            Date
+          </span>
+          <div className="date-presets" role="group" aria-labelledby="date-filter-label">
+            {DATE_PRESETS.map((preset) => {
+              const isActive = filters.datePreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={`date-chip ${isActive ? 'is-active' : ''}`}
+                  aria-pressed={isActive}
+                  onClick={() => updateFilter('datePreset', preset.id)}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {filters.datePreset === 'specific' && (
+            <div className="date-inputs">
+              <div className="field">
+                <label className="field__label" htmlFor="filter-specific-date">
+                  Pick a date
+                </label>
+                <input
+                  id="filter-specific-date"
+                  className="input"
+                  type="date"
+                  value={filters.specificDate}
+                  onChange={(event) => updateFilter('specificDate', event.target.value)}
+                />
+              </div>
+            </div>
+          )}
+
+          {filters.datePreset === 'custom' && (
+            <div className="date-inputs">
+              <div className="field">
+                <label className="field__label" htmlFor="filter-from">
+                  From date
+                </label>
+                <input
+                  id="filter-from"
+                  className="input"
+                  type="date"
+                  value={filters.fromDate}
+                  onChange={(event) => updateFilter('fromDate', event.target.value)}
+                />
+              </div>
+              <div className="field">
+                <label className="field__label" htmlFor="filter-to">
+                  To date
+                </label>
+                <input
+                  id="filter-to"
+                  className="input"
+                  type="date"
+                  value={filters.toDate}
+                  onChange={(event) => updateFilter('toDate', event.target.value)}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
         <div className="filters-grid">
           <div className="field field--search">
             <label className="field__label" htmlFor="search-transactions">
@@ -138,32 +226,6 @@ export default function Transactions({ onAdd, onEdit, onRequestDelete }) {
             </select>
           </div>
 
-          <div className="field field--date">
-            <label className="field__label" htmlFor="filter-from">
-              From date
-            </label>
-            <input
-              id="filter-from"
-              className="input"
-              type="date"
-              value={filters.fromDate}
-              onChange={(event) => updateFilter('fromDate', event.target.value)}
-            />
-          </div>
-
-          <div className="field field--date">
-            <label className="field__label" htmlFor="filter-to">
-              To date
-            </label>
-            <input
-              id="filter-to"
-              className="input"
-              type="date"
-              value={filters.toDate}
-              onChange={(event) => updateFilter('toDate', event.target.value)}
-            />
-          </div>
-
           <div className="field field--sort">
             <label className="field__label" htmlFor="filter-sort">
               Sort by
@@ -199,41 +261,87 @@ export default function Transactions({ onAdd, onEdit, onRequestDelete }) {
         )}
       </section>
 
-      <section className="panel table-panel" aria-label="Transaction list">
-        {transactions.length === 0 ? (
-          <div className="empty-state">
-            <span className="empty-state__icon">
-              <Icon name="inbox" size={26} />
-            </span>
-            <p className="empty-state__title">No transactions yet</p>
-            <p className="empty-state__text">
-              Your history is empty. Add your first income or expense to get started.
-            </p>
-            <button type="button" className="btn btn--primary" onClick={onAdd}>
-              <Icon name="plus" size={18} />
-              Add Transaction
-            </button>
-          </div>
-        ) : filteredTransactions.length === 0 ? (
-          <div className="empty-state">
-            <span className="empty-state__icon">
-              <Icon name="search" size={24} />
-            </span>
-            <p className="empty-state__title">No matching transactions</p>
-            <p className="empty-state__text">
-              No transactions match the current search or filters. Try changing them.
-            </p>
-            <button type="button" className="btn btn--ghost" onClick={clearFilters}>
-              Clear filters
-            </button>
-          </div>
-        ) : (
-          <TransactionTable
-            transactions={filteredTransactions}
+      {/* View tabs: date-wise history, flat table or reports */}
+      <div className="view-tabs" role="tablist" aria-label="Transaction views">
+        {VIEWS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            id={`view-tab-${item.id}`}
+            aria-selected={view === item.id}
+            aria-controls="transactions-view-panel"
+            className={`view-tab ${view === item.id ? 'is-active' : ''}`}
+            onClick={() => setView(item.id)}
+          >
+            <Icon name={item.icon} size={16} />
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <section
+        className="panel table-panel"
+        id="transactions-view-panel"
+        role="tabpanel"
+        aria-labelledby={`view-tab-${view}`}
+      >
+        {view === 'datewise' && (
+          <DateWiseHistory
+            transactions={transactions}
+            filteredTransactions={filteredTransactions}
+            openingBalance={openingBalance}
             onEdit={onEdit}
             onDelete={onRequestDelete}
+            onAdd={onAdd}
+            onClearFilters={clearFilters}
           />
         )}
+
+        {view === 'reports' && (
+          <FinancialReports
+            transactions={transactions}
+            filteredTransactions={filteredTransactions}
+            onAdd={onAdd}
+            onClearFilters={clearFilters}
+          />
+        )}
+
+        {view === 'table' &&
+          (transactions.length === 0 ? (
+            <div className="empty-state">
+              <span className="empty-state__icon">
+                <Icon name="inbox" size={26} />
+              </span>
+              <p className="empty-state__title">No transactions yet</p>
+              <p className="empty-state__text">
+                Your history is empty. Add your first income or expense to get started.
+              </p>
+              <button type="button" className="btn btn--primary" onClick={onAdd}>
+                <Icon name="plus" size={18} />
+                Add Transaction
+              </button>
+            </div>
+          ) : filteredTransactions.length === 0 ? (
+            <div className="empty-state">
+              <span className="empty-state__icon">
+                <Icon name="search" size={24} />
+              </span>
+              <p className="empty-state__title">No matching transactions</p>
+              <p className="empty-state__text">
+                No transactions match the current search or filters. Try changing them.
+              </p>
+              <button type="button" className="btn btn--ghost" onClick={clearFilters}>
+                Clear filters
+              </button>
+            </div>
+          ) : (
+            <TransactionTable
+              transactions={filteredTransactions}
+              onEdit={onEdit}
+              onDelete={onRequestDelete}
+            />
+          ))}
       </section>
     </div>
   );
