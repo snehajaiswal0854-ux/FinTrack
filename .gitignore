@@ -7,3 +7,11 @@ dist/
 # Local files
 *.local
 .DS_Store
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Deployment tool files
+.vercel

@@ -6,6 +6,7 @@ import { useExpenses } from '../context/ExpenseContext.jsx';
 import TransactionTable from '../components/TransactionTable.jsx';
 import DateWiseHistory from '../components/DateWiseHistory.jsx';
 import FinancialReports from '../components/FinancialReports.jsx';
+import BackupRestore from '../components/BackupRestore.jsx';
 import Icon from '../components/Icon.jsx';
 import { ALL_CATEGORIES } from '../utils/categories.js';
 import { sortTransactionsByDate } from '../utils/calculations.js';
@@ -343,6 +344,8 @@ export default function Transactions({ onAdd, onEdit, onRequestDelete }) {
             />
           ))}
       </section>
+
+      <BackupRestore />
     </div>
   );
 }

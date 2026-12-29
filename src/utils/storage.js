@@ -1,8 +1,19 @@
-// FinTrack – LocalStorage helpers.
+// FinTrack – LocalStorage helpers, backup and restore.
 // Transactions are saved as a JSON string under one key.
+// The Opening Balance lives under its own key.
+// If stored data is unreadable, a raw copy is kept under a recovery key
+// so user records are never thrown away.
+
+import { parseDate, roundCurrency } from './calculations.js';
 
 const STORAGE_KEY = 'fintrack-transactions';
 const OPENING_BALANCE_KEY = 'fintrack-opening-balance';
+const TRANSACTIONS_RECOVERY_KEY = 'fintrack-recovery-transactions';
+const OPENING_BALANCE_RECOVERY_KEY = 'fintrack-recovery-opening-balance';
+
+// Backup file details. The version number lets future updates read old files.
+export const BACKUP_FORMAT = 'fintrack-backup';
+export const BACKUP_VERSION = 1;
 
 // Check that a stored item has the shape of a real transaction.
 // This protects the app from broken or hand-edited LocalStorage data.
@@ -13,7 +24,7 @@ function isValidStoredTransaction(item) {
   if (typeof item.amount !== 'number' || !Number.isFinite(item.amount) || item.amount <= 0) return false;
   if (item.type !== 'income' && item.type !== 'expense') return false;
   if (typeof item.category !== 'string' || item.category.length === 0) return false;
-  if (typeof item.date !== 'string' || item.date.length === 0) return false;
+  if (typeof item.date !== 'string' || !parseDate(item.date)) return false;
   return true;
 }
 
@@ -24,36 +35,93 @@ function isDemoTransaction(item) {
   return typeof item.id === 'string' && item.id.startsWith('sample-');
 }
 
+// Keep only the fields the app uses, with safe defaults for optional ones.
+function normalizeTransaction(item) {
+  return {
+    id: item.id,
+    title: item.title,
+    amount: item.amount,
+    type: item.type,
+    category: item.category,
+    date: item.date,
+    description: typeof item.description === 'string' ? item.description : '',
+    createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
+  };
+}
+
+// Remove repeated ids so the same record is never counted twice.
+function dropDuplicateIds(transactions) {
+  const seenIds = new Set();
+  return transactions.filter((item) => {
+    if (seenIds.has(item.id)) return false;
+    seenIds.add(item.id);
+    return true;
+  });
+}
+
+// Copy unreadable raw text to a recovery key before anything can overwrite it.
+// An older recovery copy is kept as it is, so nothing is lost.
+function keepRecoveryCopy(key, rawValue) {
+  try {
+    if (window.localStorage.getItem(key) === null) {
+      window.localStorage.setItem(key, rawValue);
+    }
+  } catch (error) {
+    console.warn('FinTrack: could not keep a recovery copy.', error);
+  }
+}
+
 // Read transactions from LocalStorage.
-// Returns:
-//   - an array (possibly empty) when saved data exists and is valid
-//   - null when no data exists yet or the stored data is invalid
-export function loadTransactions() {
+// Returns { transactions, unreadable }:
+//   - transactions: the valid saved list (empty when nothing is saved)
+//   - unreadable: true when saved data exists but cannot be used.
+//     The app then keeps the stored text untouched on startup.
+export function readTransactions() {
   try {
     const rawValue = window.localStorage.getItem(STORAGE_KEY);
-    if (rawValue === null) return null;
+    if (rawValue === null) return { transactions: [], unreadable: false };
 
-    const parsedValue = JSON.parse(rawValue);
-    if (!Array.isArray(parsedValue)) return null;
+    let parsedValue;
+    try {
+      parsedValue = JSON.parse(rawValue);
+    } catch (error) {
+      console.warn('FinTrack: saved transactions are not valid JSON.', error);
+      keepRecoveryCopy(TRANSACTIONS_RECOVERY_KEY, rawValue);
+      return { transactions: [], unreadable: true };
+    }
 
-    return parsedValue
-      .filter(isValidStoredTransaction)
-      .filter((item) => !isDemoTransaction(item))
-      .map((item) => ({
-        id: item.id,
-        title: item.title,
-        amount: item.amount,
-        type: item.type,
-        category: item.category,
-        date: item.date,
-        description: typeof item.description === 'string' ? item.description : '',
-        createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
-      }));
+    if (!Array.isArray(parsedValue)) {
+      keepRecoveryCopy(TRANSACTIONS_RECOVERY_KEY, rawValue);
+      return { transactions: [], unreadable: true };
+    }
+
+    const validItems = parsedValue.filter(isValidStoredTransaction).filter((item) => !isDemoTransaction(item));
+
+    // Saved data had entries, but none could be read: keep the raw text safe.
+    if (parsedValue.length > 0 && validItems.length === 0) {
+      keepRecoveryCopy(TRANSACTIONS_RECOVERY_KEY, rawValue);
+      return { transactions: [], unreadable: true };
+    }
+
+    return {
+      transactions: dropDuplicateIds(validItems).map(normalizeTransaction),
+      unreadable: false,
+    };
   } catch (error) {
     // Invalid JSON or blocked storage: handle it safely by treating it as no data.
     console.warn('FinTrack: could not read saved transactions.', error);
-    return null;
+    return { transactions: [], unreadable: true };
   }
+}
+
+// Read transactions from LocalStorage.
+// Returns an array (possibly empty) when saved data exists and is valid,
+// or null when no data exists yet or the stored data is invalid.
+export function loadTransactions() {
+  const { transactions, unreadable } = readTransactions();
+  if (unreadable) return null;
+  if (window.localStorage.getItem(STORAGE_KEY) === null) return null;
+  return transactions;
 }
 
 // Write the full transactions array to LocalStorage.
@@ -69,22 +137,46 @@ export function saveTransactions(transactions) {
 }
 
 // Read the Opening Balance from LocalStorage (its own key).
-// Returns a number of 0 or more, or null when nothing valid is saved yet.
-// The app then uses the default value of ₹0.
-export function loadOpeningBalance() {
+// Returns { openingBalance, unreadable }.
+// Default is ₹0. Unreadable data keeps a recovery copy and is not overwritten
+// on startup.
+export function readOpeningBalance() {
   try {
     const rawValue = window.localStorage.getItem(OPENING_BALANCE_KEY);
-    if (rawValue === null) return null;
+    if (rawValue === null) return { openingBalance: 0, unreadable: false };
 
-    const parsedValue = JSON.parse(rawValue);
+    let parsedValue;
+    try {
+      parsedValue = JSON.parse(rawValue);
+    } catch (error) {
+      keepRecoveryCopy(OPENING_BALANCE_RECOVERY_KEY, rawValue);
+      return { openingBalance: 0, unreadable: true };
+    }
+
+    if (parsedValue === null || parsedValue === '') {
+      keepRecoveryCopy(OPENING_BALANCE_RECOVERY_KEY, rawValue);
+      return { openingBalance: 0, unreadable: true };
+    }
+
     const amount = typeof parsedValue === 'number' ? parsedValue : Number(parsedValue);
-    if (!Number.isFinite(amount) || amount < 0) return null;
+    if (!Number.isFinite(amount) || amount < 0) {
+      keepRecoveryCopy(OPENING_BALANCE_RECOVERY_KEY, rawValue);
+      return { openingBalance: 0, unreadable: true };
+    }
 
-    return Math.round((amount + Number.EPSILON) * 100) / 100;
+    return { openingBalance: roundCurrency(amount), unreadable: false };
   } catch (error) {
     console.warn('FinTrack: could not read the opening balance.', error);
-    return null;
+    return { openingBalance: 0, unreadable: true };
   }
+}
+
+// Read the Opening Balance as a number, or null when nothing valid is saved.
+export function loadOpeningBalance() {
+  const { openingBalance, unreadable } = readOpeningBalance();
+  if (unreadable) return null;
+  if (window.localStorage.getItem(OPENING_BALANCE_KEY) === null) return null;
+  return openingBalance;
 }
 
 // Write the Opening Balance to LocalStorage under its own key.
@@ -92,11 +184,81 @@ export function loadOpeningBalance() {
 export function saveOpeningBalance(value) {
   try {
     const amount = Number(value);
-    const safeAmount = Number.isFinite(amount) ? Math.max(0, Math.round((amount + Number.EPSILON) * 100) / 100) : 0;
+    const safeAmount = Number.isFinite(amount) ? Math.max(0, roundCurrency(amount)) : 0;
     window.localStorage.setItem(OPENING_BALANCE_KEY, JSON.stringify(safeAmount));
     return true;
   } catch (error) {
     console.warn('FinTrack: could not save the opening balance.', error);
     return false;
   }
+}
+
+// Build the backup object. It holds every saved record plus format details.
+export function buildBackup({ transactions = [], openingBalance = 0 } = {}) {
+  const openingNumber = Number(openingBalance);
+  const safeOpening = Number.isFinite(openingNumber) ? Math.max(0, roundCurrency(openingNumber)) : 0;
+
+  return {
+    app: 'FinTrack',
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    openingBalance: safeOpening,
+    transactions: transactions.map(normalizeTransaction),
+  };
+}
+
+// Check the text of a backup file before it can replace any records.
+// Returns { ok: true, data: { transactions, openingBalance } }
+// or { ok: false, error } with a short message for the user.
+export function parseBackup(text) {
+  if (typeof text !== 'string' || text.trim() === '') {
+    return { ok: false, error: 'The backup file is empty.' };
+  }
+
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (error) {
+    return { ok: false, error: 'The backup file is not valid JSON.' };
+  }
+
+  if (!data || typeof data !== 'object' || Array.isArray(data) || data.format !== BACKUP_FORMAT) {
+    return { ok: false, error: 'This file is not a FinTrack backup.' };
+  }
+
+  const version = Number(data.version);
+  if (!Number.isInteger(version) || version < 1) {
+    return { ok: false, error: 'The backup file has no valid version.' };
+  }
+  if (version > BACKUP_VERSION) {
+    return { ok: false, error: 'This backup was made by a newer version of FinTrack.' };
+  }
+
+  if (!Array.isArray(data.transactions)) {
+    return { ok: false, error: 'The backup does not contain a transaction list.' };
+  }
+
+  const invalidCount = data.transactions.filter((item) => !isValidStoredTransaction(item)).length;
+  if (invalidCount > 0) {
+    return {
+      ok: false,
+      error: `The backup has ${invalidCount} invalid transaction(s). Nothing was restored.`,
+    };
+  }
+
+  let openingBalance = 0;
+  if (data.openingBalance !== undefined && data.openingBalance !== null) {
+    const amount = typeof data.openingBalance === 'number' ? data.openingBalance : Number(data.openingBalance);
+    if (!Number.isFinite(amount) || amount < 0) {
+      return { ok: false, error: 'The opening balance in the backup is not valid.' };
+    }
+    openingBalance = roundCurrency(amount);
+  }
+
+  const transactions = dropDuplicateIds(data.transactions.filter((item) => !isDemoTransaction(item))).map(
+    normalizeTransaction
+  );
+
+  return { ok: true, data: { transactions, openingBalance } };
 }

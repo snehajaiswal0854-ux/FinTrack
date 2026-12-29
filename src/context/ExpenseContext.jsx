@@ -1,7 +1,13 @@
 // FinTrack – central state for transactions, built with Context API + Hooks.
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { loadTransactions, saveTransactions, loadOpeningBalance, saveOpeningBalance } from '../utils/storage.js';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  readTransactions,
+  readOpeningBalance,
+  saveTransactions,
+  saveOpeningBalance,
+  buildBackup,
+} from '../utils/storage.js';
 import { roundCurrency } from '../utils/calculations.js';
 
 const ExpenseContext = createContext(null);
@@ -12,27 +18,41 @@ function makeId() {
 }
 
 export function ExpenseProvider({ children }) {
-  // useState with a lazy initializer: read LocalStorage once, on startup.
+  // Read LocalStorage once, on startup. Nothing is written during startup.
+  // Unreadable saved data is left in storage (see the save effects below).
+  const [initialData] = useState(() => ({
+    transactions: readTransactions(),
+    openingBalance: readOpeningBalance(),
+  }));
+
   // A fresh start has no transactions at all.
-  const [transactions, setTransactions] = useState(() => loadTransactions() ?? []);
+  const [transactions, setTransactions] = useState(() => initialData.transactions.transactions);
 
   // Opening Balance: money the user already owns. It lives in its own
   // LocalStorage key and is never stored as a transaction. Default is ₹0.
-  const [openingBalance, setOpeningBalanceAmount] = useState(() => loadOpeningBalance() ?? 0);
+  const [openingBalance, setOpeningBalanceAmount] = useState(
+    () => initialData.openingBalance.openingBalance
+  );
 
   // Toast notifications shown by the <Toasts /> component.
   const [notifications, setNotifications] = useState([]);
 
+  // True after any user action (add, edit, delete, clear, restore, opening balance).
+  // It lets startup skip saving so unreadable stored data is never overwritten.
+  const userChangedRef = useRef(false);
+
   // useEffect: save to LocalStorage every time transactions change.
-  // This covers add, edit, delete and clear in one place.
+  // This covers add, edit, delete, clear and restore in one place.
   useEffect(() => {
+    if (initialData.transactions.unreadable && !userChangedRef.current) return;
     saveTransactions(transactions);
-  }, [transactions]);
+  }, [transactions, initialData]);
 
   // Save the Opening Balance on its own key whenever it changes.
   useEffect(() => {
+    if (initialData.openingBalance.unreadable && !userChangedRef.current) return;
     saveOpeningBalance(openingBalance);
-  }, [openingBalance]);
+  }, [openingBalance, initialData]);
 
   // Remove one notification from the list.
   const dismissNotification = useCallback((id) => {
@@ -54,6 +74,7 @@ export function ExpenseProvider({ children }) {
     (value) => {
       const amount = Number(value);
       const safeAmount = Number.isFinite(amount) ? Math.max(0, roundCurrency(amount)) : 0;
+      userChangedRef.current = true;
       setOpeningBalanceAmount(safeAmount);
       notify('Opening balance saved.');
     },
@@ -73,6 +94,7 @@ export function ExpenseProvider({ children }) {
         description: (data.description || '').trim(),
         createdAt: new Date().toISOString(),
       };
+      userChangedRef.current = true;
       setTransactions((previous) => [newTransaction, ...previous]);
       notify('Transaction added successfully.');
       return newTransaction;
@@ -81,8 +103,10 @@ export function ExpenseProvider({ children }) {
   );
 
   // UPDATE: replace the matching transaction with the edited values.
+  // The id and the created time stay the same.
   const updateTransaction = useCallback(
     (id, data) => {
+      userChangedRef.current = true;
       setTransactions((previous) =>
         previous.map((transaction) =>
           transaction.id === id
@@ -106,6 +130,7 @@ export function ExpenseProvider({ children }) {
   // DELETE: remove one transaction by id.
   const deleteTransaction = useCallback(
     (id) => {
+      userChangedRef.current = true;
       setTransactions((previous) => previous.filter((transaction) => transaction.id !== id));
       notify('Transaction deleted.');
     },
@@ -114,9 +139,27 @@ export function ExpenseProvider({ children }) {
 
   // Clear everything so the user can start with an empty history.
   const clearAllTransactions = useCallback(() => {
+    userChangedRef.current = true;
     setTransactions([]);
     notify('All transactions removed. You can start fresh.');
   }, [notify]);
+
+  // Backup: build the backup object from the current saved records.
+  const exportData = useCallback(
+    () => buildBackup({ transactions, openingBalance }),
+    [transactions, openingBalance]
+  );
+
+  // Restore: replace the records with a checked backup (see parseBackup).
+  const restoreData = useCallback(
+    (backup) => {
+      userChangedRef.current = true;
+      setTransactions(backup.transactions);
+      setOpeningBalanceAmount(backup.openingBalance);
+      notify(`Backup restored. ${backup.transactions.length} transactions loaded.`);
+    },
+    [notify]
+  );
 
   // useMemo keeps the context value stable unless something really changed.
   const value = useMemo(
@@ -131,6 +174,8 @@ export function ExpenseProvider({ children }) {
       deleteTransaction,
       clearAllTransactions,
       setOpeningBalance,
+      exportData,
+      restoreData,
     }),
     [
       transactions,
@@ -143,6 +188,8 @@ export function ExpenseProvider({ children }) {
       deleteTransaction,
       clearAllTransactions,
       setOpeningBalance,
+      exportData,
+      restoreData,
     ]
   );
 
