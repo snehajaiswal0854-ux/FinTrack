@@ -2,18 +2,21 @@
 // Shows totals, a day-by-day breakdown and a monthly income vs expense summary.
 
 import Icon from './Icon.jsx';
+import MonthlyStatement from './MonthlyStatement.jsx';
 import { formatCurrency, getTotals, roundCurrency } from '../utils/calculations.js';
 import { getMonthlySummaries, groupTransactionsByDate } from '../utils/dateTracking.js';
 
 export default function FinancialReports({
   transactions,
   filteredTransactions,
+  openingBalance,
   onAdd,
   onClearFilters,
 }) {
   // No transactions at all yet.
   if (transactions.length === 0) {
     return (
+      <>
       <div className="empty-state">
         <span className="empty-state__icon">
           <Icon name="bars" size={26} />
@@ -27,7 +30,9 @@ export default function FinancialReports({
           Add Transaction
         </button>
       </div>
-    );
+      <MonthlyStatement transactions={transactions} openingBalance={openingBalance} />
+    </>
+  );
   }
 
   const totals = getTotals(filteredTransactions);
@@ -181,6 +186,7 @@ export default function FinancialReports({
           </section>
         </>
       )}
+      <MonthlyStatement transactions={transactions} openingBalance={openingBalance} />
     </div>
   );
 }

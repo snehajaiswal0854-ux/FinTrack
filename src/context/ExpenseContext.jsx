@@ -173,8 +173,8 @@ export function ExpenseProvider({ children }) {
 
   // Backup: build the backup object from the current saved records.
   const exportData = useCallback(
-    () => buildBackup({ transactions, openingBalance }),
-    [transactions, openingBalance]
+    () => buildBackup({ transactions, openingBalance, budgets }),
+    [transactions, openingBalance, budgets]
   );
 
   // Restore: replace the records with a checked backup (see parseBackup).
@@ -183,6 +183,9 @@ export function ExpenseProvider({ children }) {
       userChangedRef.current = true;
       setTransactions(backup.transactions);
       setOpeningBalanceAmount(backup.openingBalance);
+      if (backup.budgets && typeof backup.budgets === 'object') {
+        setBudgets(backup.budgets);
+      }
       notify(`Backup restored. ${backup.transactions.length} transactions loaded.`);
     },
     [notify]

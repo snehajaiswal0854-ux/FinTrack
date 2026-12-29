@@ -4,6 +4,7 @@
 
 import { useRef, useState } from 'react';
 import { useExpenses } from '../context/ExpenseContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 import { parseBackup } from '../utils/storage.js';
 import { formatCurrency, toDateInputValue } from '../utils/calculations.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
@@ -11,6 +12,7 @@ import Icon from './Icon.jsx';
 
 export default function BackupRestore() {
   const { exportData, restoreData, notify } = useExpenses();
+  const { setTheme } = useTheme();
   const fileInputRef = useRef(null);
   const [pendingBackup, setPendingBackup] = useState(null);
 
@@ -22,10 +24,11 @@ export default function BackupRestore() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `fintrack-backup-${toDateInputValue(new Date())}.json`;
+      link.download = `FinTrack_Backup_${toDateInputValue(new Date())}.json`;
+      link.rel = 'noopener';
       document.body.appendChild(link);
       link.click();
-      link.remove();
+      document.body.removeChild(link);
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       notify('Backup file exported.');
     } catch (error) {
@@ -58,6 +61,7 @@ export default function BackupRestore() {
   const confirmRestore = () => {
     if (!pendingBackup) return;
     restoreData(pendingBackup);
+    if (pendingBackup.theme) setTheme(pendingBackup.theme);
     setPendingBackup(null);
   };
 
@@ -103,7 +107,7 @@ export default function BackupRestore() {
                 title: 'Restore this backup?',
                 message: `This replaces your current records with ${pendingBackup.transactions.length} transactions and an opening balance of ${formatCurrency(
                   pendingBackup.openingBalance
-                )} from "${pendingBackup.fileName}". Your current records will be overwritten.`,
+                )} from \"${pendingBackup.fileName}\". Your current records will be overwritten.`,
                 confirmLabel: 'Restore',
                 tone: 'primary',
                 onConfirm: confirmRestore,

@@ -106,9 +106,10 @@ responsive: sidebar navigation on desktop, an off-canvas menu on tablet and mobi
 
 ### Backup and restore
 - **Export backup** downloads a JSON file with the opening balance, all transactions
-  (dates, categories, descriptions included) and format/version details.
-- Monthly budgets are saved separately in their own LocalStorage key and are not part
-  of the backup file. Backup and restore work as before.
+  (dates, categories, descriptions included), monthly budgets, theme preference and
+  format/version details.
+- Monthly budgets are saved under their own LocalStorage key and are also included in
+  the backup file.
 - **Restore backup** checks the file first (JSON, format, version, opening balance,
   every transaction), shows a count, and asks for confirmation before replacing records.
 - Bad files show an error message and change nothing.
@@ -423,8 +424,9 @@ Keys used (`src/utils/storage.js`, `src/context/ThemeContext.jsx`):
   required fields and a real date; repeated ids are dropped; old demo ids (`sample-*`)
   are ignored.
 - **Backup format:** `{ app: "FinTrack", format: "fintrack-backup", version: 1,
-  exportedAt, openingBalance, transactions }`. `parseBackup()` checks the format,
-  version, opening balance and every transaction before a restore.
+  exportedAt, openingBalance, transactions, budgets, theme }`. `parseBackup()` checks
+  the format, version, opening balance, budgets, theme and every transaction before a
+  restore.
 
 ---
 

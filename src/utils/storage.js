@@ -257,9 +257,35 @@ export function saveBudgets(budgets) {
 }
 
 // Build the backup object. It holds every saved record plus format details.
-export function buildBackup({ transactions = [], openingBalance = 0 } = {}) {
+export function buildBackup({ transactions = [], openingBalance = 0, budgets } = {}) {
   const openingNumber = Number(openingBalance);
   const safeOpening = Number.isFinite(openingNumber) ? Math.max(0, roundCurrency(openingNumber)) : 0;
+
+  // Budgets: use the passed value, otherwise read them from storage.
+  let safeBudgets = budgets;
+  if (safeBudgets === undefined) {
+    const read = readBudgets();
+    safeBudgets = read.unreadable ? {} : read.budgets;
+  }
+  if (!safeBudgets || typeof safeBudgets !== 'object' || Array.isArray(safeBudgets)) {
+    safeBudgets = {};
+  }
+  const cleanBudgets = {};
+  Object.entries(safeBudgets).forEach(([key, value]) => {
+    if (!isValidMonthKey(key)) return;
+    const amount = typeof value === 'number' ? value : Number(value);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 999999999) return;
+    cleanBudgets[key] = roundCurrency(amount);
+  });
+
+  // Theme preference is read from its own LocalStorage key.
+  let theme = 'light';
+  try {
+    const savedTheme = window.localStorage.getItem('fintrack-theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') theme = savedTheme;
+  } catch (error) {
+    console.warn('FinTrack: could not read the theme for backup.', error);
+  }
 
   return {
     app: 'FinTrack',
@@ -268,6 +294,8 @@ export function buildBackup({ transactions = [], openingBalance = 0 } = {}) {
     exportedAt: new Date().toISOString(),
     openingBalance: safeOpening,
     transactions: transactions.map(normalizeTransaction),
+    budgets: cleanBudgets,
+    theme,
   };
 }
 
@@ -319,9 +347,39 @@ export function parseBackup(text) {
     openingBalance = roundCurrency(amount);
   }
 
+  // Budgets (optional, but validated when present).
+  let budgets = {};
+  if (data.budgets !== undefined && data.budgets !== null) {
+    if (typeof data.budgets !== 'object' || Array.isArray(data.budgets)) {
+      return { ok: false, error: 'The backup budgets are not valid.' };
+    }
+    const entries = Object.entries(data.budgets);
+    const parsedBudgets = {};
+    for (const [key, value] of entries) {
+      if (!isValidMonthKey(key)) {
+        return { ok: false, error: 'The backup has an invalid budget month.' };
+      }
+      const amount = typeof value === 'number' ? value : Number(value);
+      if (!Number.isFinite(amount) || amount <= 0 || amount > 999999999) {
+        return { ok: false, error: 'The backup has an invalid budget amount.' };
+      }
+      parsedBudgets[key] = roundCurrency(amount);
+    }
+    budgets = parsedBudgets;
+  }
+
+  // Theme preference (optional, but validated when present).
+  let theme;
+  if (data.theme !== undefined && data.theme !== null) {
+    if (data.theme !== 'light' && data.theme !== 'dark') {
+      return { ok: false, error: 'The backup theme is not valid.' };
+    }
+    theme = data.theme;
+  }
+
   const transactions = dropDuplicateIds(data.transactions.filter((item) => !isDemoTransaction(item))).map(
     normalizeTransaction
   );
 
-  return { ok: true, data: { transactions, openingBalance } };
+  return { ok: true, data: { transactions, openingBalance, budgets, theme } };
 }

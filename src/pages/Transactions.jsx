@@ -305,6 +305,7 @@ export default function Transactions({ onAdd, onEdit, onRequestDelete }) {
           <FinancialReports
             transactions={transactions}
             filteredTransactions={filteredTransactions}
+            openingBalance={openingBalance}
             onAdd={onAdd}
             onClearFilters={clearFilters}
           />

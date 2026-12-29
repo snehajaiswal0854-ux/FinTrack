@@ -135,7 +135,22 @@
   border: 0;
 }
 
+/* Monthly statement download controls */
+
+.statement-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 18px;
+}
+
+.statement-controls .field {
+  flex: 1 1 200px;
+  max-width: 260px;
+}
+
 /* ---------- Transaction table panel ---------- */
+
 
 .table-panel {
   margin-top: 16px;

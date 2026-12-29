@@ -53,8 +53,15 @@ export function ThemeProvider({ children }) {
     });
   }
 
+  // Set a specific theme (used when restoring a backup).
+  function setThemeChoice(nextTheme) {
+    if (nextTheme !== 'light' && nextTheme !== 'dark') return;
+    applyTheme(nextTheme);
+    setTheme(nextTheme);
+  }
+
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>
+    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme: setThemeChoice }}>{children}</ThemeContext.Provider>
   );
 }
 
