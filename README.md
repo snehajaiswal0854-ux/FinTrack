@@ -2,7 +2,7 @@
 
 **Understand Your Money. Manage It Better.**
 
-**Live website:** https://fintrack-nine-ecru.vercel.app
+**Live website:** https://fintrack-moneylog.vercel.app
 
 FinTrack is an internship project: a responsive personal expense tracker built with
 HTML5, CSS3, JavaScript (ES6+), React (with Hooks and Context API), Chart.js,
@@ -241,7 +241,7 @@ No environment variables, API keys or backend are needed.
 ## 7. Deployment
 
 - **Platform:** Vercel (static hosting for the Vite frontend).
-- **Public URL:** https://fintrack-nine-ecru.vercel.app
+- **Public URL:** https://fintrack-moneylog.vercel.app
 - **Framework preset:** Vite (auto-detected).
 - **Build command:** `npm run build` (runs `vite build`).
 - **Output directory:** `dist`.
@@ -402,4 +402,4 @@ Keys used (`src/utils/storage.js`, `src/context/ThemeContext.jsx`):
 **Sneha Jaiswal** – Internship Project, FinTrack Personal Expense Tracker.
 
 - GitHub: https://github.com/snehajaiswal0854-ux
-- Live site: https://fintrack-nine-ecru.vercel.app
+- Live site: https://fintrack-moneylog.vercel.app
