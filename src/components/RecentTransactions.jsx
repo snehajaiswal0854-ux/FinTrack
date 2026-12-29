@@ -2,6 +2,7 @@
 
 import Icon from './Icon.jsx';
 import { formatCurrency, formatDate } from '../utils/calculations.js';
+import { getCategoryClass } from '../utils/categories.js';
 
 export default function RecentTransactions({ transactions, onAdd }) {
   // Empty state when there are no transactions at all.
@@ -25,15 +26,18 @@ export default function RecentTransactions({ transactions, onAdd }) {
     <ul className="recent-list">
       {transactions.map((transaction) => {
         const isIncome = transaction.type === 'income';
+        const categoryClass = getCategoryClass(transaction.category);
         return (
           <li key={transaction.id} className="recent-item">
-            <span className={`recent-item__icon recent-item__icon--${transaction.type}`}>
+            <span
+              className={`recent-item__icon recent-item__icon--${transaction.type} ${categoryClass}`}
+            >
               <Icon name={transaction.category.toLowerCase()} size={19} />
             </span>
             <div className="recent-item__info">
               <p className="recent-item__title">{transaction.title}</p>
               <p className="recent-item__meta">
-                <span>{transaction.category}</span>
+                <span className={`category-pill ${categoryClass}`}>{transaction.category}</span>
                 <span aria-hidden="true">·</span>
                 <span>{formatDate(transaction.date)}</span>
               </p>

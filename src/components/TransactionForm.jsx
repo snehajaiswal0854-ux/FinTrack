@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useExpenses } from '../context/ExpenseContext.jsx';
-import { getCategoriesForType } from '../utils/categories.js';
+import { getCategoriesForType, getCategoryClass } from '../utils/categories.js';
 import { parseDate, toDateInputValue } from '../utils/calculations.js';
 import Icon from './Icon.jsx';
 
@@ -286,7 +286,9 @@ export default function TransactionForm({ open, editingTransaction, onClose }) {
             <select
               id="tx-category"
               name="category"
-              className={`select ${errors.category ? 'input--error' : ''}`}
+              className={`select category-select ${form.category ? getCategoryClass(form.category) : ''} ${
+                errors.category ? 'input--error' : ''
+              }`}
               value={form.category}
               onChange={handleChange}
               aria-invalid={Boolean(errors.category)}

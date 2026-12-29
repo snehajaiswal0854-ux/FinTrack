@@ -365,6 +365,45 @@
   .chart-empty {
     min-height: 220px;
   }
+
+  /* Monthly budget: keep the three figures side by side, a bit smaller */
+  .budget-panel__month-wrap {
+    width: 100%;
+  }
+
+  .budget-panel__month {
+    width: 100%;
+  }
+
+  .budget-stats {
+    gap: 8px;
+  }
+
+  .budget-stat {
+    padding: 10px 11px;
+  }
+
+  .budget-stat__label {
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .budget-stat__value {
+    font-size: 15.5px;
+  }
+
+  .budget-stat__hint {
+    font-size: 11px;
+  }
+
+  .budget-form__field {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .budget-form .btn {
+    width: 100%;
+  }
 }
 
 /* ---------- Small phones (<= 480px) ---------- */
@@ -517,6 +556,11 @@
     left: 10px;
     right: 10px;
     bottom: 10px;
+  }
+
+  /* Very small screens: stack the budget figures for readable amounts */
+  .budget-stats {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

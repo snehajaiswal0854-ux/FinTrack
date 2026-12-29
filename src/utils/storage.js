@@ -8,8 +8,10 @@ import { parseDate, roundCurrency } from './calculations.js';
 
 const STORAGE_KEY = 'fintrack-transactions';
 const OPENING_BALANCE_KEY = 'fintrack-opening-balance';
+const BUDGETS_KEY = 'fintrack-budgets';
 const TRANSACTIONS_RECOVERY_KEY = 'fintrack-recovery-transactions';
 const OPENING_BALANCE_RECOVERY_KEY = 'fintrack-recovery-opening-balance';
+const BUDGETS_RECOVERY_KEY = 'fintrack-recovery-budgets';
 
 // Backup file details. The version number lets future updates read old files.
 export const BACKUP_FORMAT = 'fintrack-backup';
@@ -189,6 +191,67 @@ export function saveOpeningBalance(value) {
     return true;
   } catch (error) {
     console.warn('FinTrack: could not save the opening balance.', error);
+    return false;
+  }
+}
+
+// True when the key has the "YYYY-MM" shape used for monthly budgets.
+function isValidMonthKey(key) {
+  return typeof key === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(key);
+}
+
+// Read the monthly budgets from LocalStorage.
+// One object maps each month key ("YYYY-MM") to its spending limit.
+// Returns { budgets, unreadable }. Unreadable data keeps a recovery copy
+// and is not overwritten on startup.
+export function readBudgets() {
+  try {
+    const rawValue = window.localStorage.getItem(BUDGETS_KEY);
+    if (rawValue === null) return { budgets: {}, unreadable: false };
+
+    let parsedValue;
+    try {
+      parsedValue = JSON.parse(rawValue);
+    } catch (error) {
+      console.warn('FinTrack: saved budgets are not valid JSON.', error);
+      keepRecoveryCopy(BUDGETS_RECOVERY_KEY, rawValue);
+      return { budgets: {}, unreadable: true };
+    }
+
+    if (!parsedValue || typeof parsedValue !== 'object' || Array.isArray(parsedValue)) {
+      keepRecoveryCopy(BUDGETS_RECOVERY_KEY, rawValue);
+      return { budgets: {}, unreadable: true };
+    }
+
+    const budgets = {};
+    const entries = Object.entries(parsedValue);
+    entries.forEach(([monthKey, value]) => {
+      const amount = typeof value === 'number' ? value : NaN;
+      if (!isValidMonthKey(monthKey) || !Number.isFinite(amount) || amount <= 0 || amount > 999999999) return;
+      budgets[monthKey] = roundCurrency(amount);
+    });
+
+    // Saved data had entries, but none could be read: keep the raw text safe.
+    if (entries.length > 0 && Object.keys(budgets).length === 0) {
+      keepRecoveryCopy(BUDGETS_RECOVERY_KEY, rawValue);
+      return { budgets: {}, unreadable: true };
+    }
+
+    return { budgets, unreadable: false };
+  } catch (error) {
+    console.warn('FinTrack: could not read saved budgets.', error);
+    return { budgets: {}, unreadable: true };
+  }
+}
+
+// Write the monthly budgets to LocalStorage.
+// Returns true when the save worked, false when the browser blocked storage.
+export function saveBudgets(budgets) {
+  try {
+    window.localStorage.setItem(BUDGETS_KEY, JSON.stringify(budgets || {}));
+    return true;
+  } catch (error) {
+    console.warn('FinTrack: could not save budgets.', error);
     return false;
   }
 }

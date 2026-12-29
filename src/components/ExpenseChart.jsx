@@ -7,6 +7,7 @@ import { Chart, DoughnutController, ArcElement, Tooltip, Legend } from 'chart.js
 import { useExpenses } from '../context/ExpenseContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { formatCurrency, getCategoryBreakdown } from '../utils/calculations.js';
+import { getCategoryClass, getCategorySlug } from '../utils/categories.js';
 import { getChartTheme } from '../utils/chartTheme.js';
 import Icon from './Icon.jsx';
 
@@ -18,9 +19,8 @@ export default function ExpenseChart() {
   const { transactions } = useExpenses();
   const { theme } = useTheme();
 
-  // Palette for the current theme, read from the CSS variables.
-  // The component re-renders on a theme switch, so the list dots match the chart.
-  const palette = getChartTheme().palette;
+  // Palettes come from the CSS variables inside the effect below.
+  // The component re-renders on a theme switch, so labels and chart stay in sync.
   const canvasRef = useRef(null);
   const chartRef = useRef(null);
 
@@ -49,7 +49,9 @@ export default function ExpenseChart() {
           {
             data: breakdown.map((item) => item.amount),
             backgroundColor: breakdown.map(
-              (_, index) => colors.palette[index % colors.palette.length]
+              (item, index) =>
+                colors.categoryColors[getCategorySlug(item.category)] ||
+                colors.palette[index % colors.palette.length]
             ),
             borderColor: colors.sliceBorder,
             borderWidth: 3,
@@ -127,15 +129,15 @@ export default function ExpenseChart() {
           </div>
 
           <ul className="category-list">
-            {breakdown.map((item, index) => {
+            {breakdown.map((item) => {
               const percent = totalExpense > 0 ? (item.amount / totalExpense) * 100 : 0;
+              const categoryClass = getCategoryClass(item.category);
               return (
                 <li key={item.category} className="category-list__item">
-                  <span
-                    className="category-dot"
-                    style={{ backgroundColor: palette[index % palette.length] }}
-                  />
-                  <span className="category-list__name">{item.category}</span>
+                  <span className={`category-list__icon ${categoryClass}`}>
+                    <Icon name={item.category.toLowerCase()} size={15} />
+                  </span>
+                  <span className={`category-list__name ${categoryClass}`}>{item.category}</span>
                   <span className="category-list__percent">{percent.toFixed(0)}%</span>
                   <span className="category-list__amount">{formatCurrency(item.amount)}</span>
                 </li>

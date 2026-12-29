@@ -4,6 +4,7 @@
 
 import Icon from './Icon.jsx';
 import { formatCurrency } from '../utils/calculations.js';
+import { getCategoryClass } from '../utils/categories.js';
 import {
   addRunningBalances,
   formatCreatedTime,
@@ -116,20 +117,23 @@ export default function DateWiseHistory({
               {group.transactions.map((transaction) => {
                 const isIncome = transaction.type === 'income';
                 const time = formatCreatedTime(transaction.createdAt);
+                const categoryClass = getCategoryClass(transaction.category);
 
                 return (
                   <li
                     key={transaction.id}
                     className={`day-row day-row--${transaction.type}`}
                   >
-                    <span className={`tx-icon tx-icon--${transaction.type}`}>
+                    <span className={`tx-icon tx-icon--${transaction.type} ${categoryClass}`}>
                       <Icon name={transaction.category.toLowerCase()} size={18} />
                     </span>
 
                     <div className="day-row__info">
                       <p className="tx-title">{transaction.title}</p>
                       <p className="day-row__meta">
-                        <span className="category-pill">{transaction.category}</span>
+                        <span className={`category-pill ${categoryClass}`}>
+                          {transaction.category}
+                        </span>
                         <span className={`type-pill type-pill--${transaction.type}`}>
                           {isIncome ? 'Income' : 'Expense'}
                         </span>

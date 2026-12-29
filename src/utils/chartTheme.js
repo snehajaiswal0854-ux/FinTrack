@@ -3,11 +3,37 @@
 // Instead, this helper reads the theme color variables from the page
 // and returns plain color strings for the charts to use.
 
+import { getCategorySlug } from './categories.js';
+
+// Slugs that have their own color variables in global.css.
+const CATEGORY_SLUGS = [
+  'food',
+  'travel',
+  'shopping',
+  'education',
+  'healthcare',
+  'entertainment',
+  'bills',
+  'rent',
+  'salary',
+  'freelance',
+  'family-support',
+  'gift',
+  'other',
+];
+
 export function getChartTheme() {
   const styles = getComputedStyle(document.documentElement);
   const read = (name) => styles.getPropertyValue(name).trim();
 
+  // One accent color per category, so chart slices match the category labels.
+  const categoryColors = {};
+  CATEGORY_SLUGS.forEach((slug) => {
+    categoryColors[slug] = read(`--cat-${slug}-accent`);
+  });
+
   return {
+    categoryColors,
     grid: read('--chart-grid'),
     tick: read('--chart-tick'),
     legend: read('--chart-legend'),

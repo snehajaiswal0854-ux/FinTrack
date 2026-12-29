@@ -170,6 +170,59 @@ export function getMonthlySeries(transactions = [], monthCount = 6, referenceDat
   return months;
 }
 
+// "YYYY-MM" key for a local date, used to save one budget per month.
+export function getMonthKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
+}
+
+// Readable month label for a "YYYY-MM" key, for example "December 2026".
+export function formatMonthLabel(monthKey) {
+  const match = /^(\d{4})-(\d{2})$/.exec(String(monthKey || ''));
+  if (!match) return '';
+  const month = Number(match[2]);
+  if (month < 1 || month > 12) return '';
+  const date = new Date(Number(match[1]), month - 1, 1);
+  return date.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+}
+
+// Total expenses for one month ("YYYY-MM").
+// Only expense transactions count. Income and the opening balance are excluded.
+export function getMonthlyExpenseTotal(transactions = [], monthKey = '') {
+  const total = transactions.reduce((sum, transaction) => {
+    if (transaction.type !== 'expense') return sum;
+    if (typeof transaction.date !== 'string') return sum;
+    if (transaction.date.slice(0, 7) !== monthKey) return sum;
+    return sum + transaction.amount;
+  }, 0);
+  return roundCurrency(total);
+}
+
+// Monthly budget figures for one month.
+// Formula: Remaining Budget = Monthly Budget - Monthly Expenses
+// status: 'none' (no budget set), 'ok', 'warning' (80% or more used)
+// or 'over' (expenses are above the budget).
+export function getBudgetSummary(transactions = [], monthKey = '', budgetValue = 0) {
+  const budgetNumber = Number(budgetValue);
+  const budget =
+    Number.isFinite(budgetNumber) && budgetNumber > 0 ? roundCurrency(budgetNumber) : 0;
+  const spent = getMonthlyExpenseTotal(transactions, monthKey);
+
+  if (budget === 0) {
+    return { budget: 0, spent, remaining: 0, percent: 0, status: 'none' };
+  }
+
+  const remaining = roundCurrency(budget - spent);
+  const percent = roundCurrency((spent / budget) * 100);
+
+  let status = 'ok';
+  if (spent > budget) status = 'over';
+  else if (percent >= 80) status = 'warning';
+
+  return { budget, spent, remaining, percent, status };
+}
+
 // Sort a copy of the list by transaction date.
 // order: 'newest' (default) or 'oldest'. Ties fall back to creation time.
 export function sortTransactionsByDate(transactions = [], order = 'newest') {

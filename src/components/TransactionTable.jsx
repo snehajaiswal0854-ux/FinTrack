@@ -3,6 +3,7 @@
 
 import Icon from './Icon.jsx';
 import { formatCurrency, formatDate } from '../utils/calculations.js';
+import { getCategoryClass } from '../utils/categories.js';
 
 export default function TransactionTable({ transactions, onEdit, onDelete }) {
   return (
@@ -25,12 +26,13 @@ export default function TransactionTable({ transactions, onEdit, onDelete }) {
         <tbody>
           {transactions.map((transaction) => {
             const isIncome = transaction.type === 'income';
+            const categoryClass = getCategoryClass(transaction.category);
 
             return (
               <tr key={transaction.id}>
                 <td data-label="Transaction">
                   <div className="tx-title-cell">
-                    <span className={`tx-icon tx-icon--${transaction.type}`}>
+                    <span className={`tx-icon tx-icon--${transaction.type} ${categoryClass}`}>
                       <Icon name={transaction.category.toLowerCase()} size={18} />
                     </span>
                     <div className="tx-title-text">
@@ -43,7 +45,7 @@ export default function TransactionTable({ transactions, onEdit, onDelete }) {
                 </td>
 
                 <td data-label="Category">
-                  <span className="category-pill">{transaction.category}</span>
+                  <span className={`category-pill ${categoryClass}`}>{transaction.category}</span>
                 </td>
 
                 <td data-label="Date" className="tx-date">

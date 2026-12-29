@@ -7,6 +7,7 @@ import RecentTransactions from '../components/RecentTransactions.jsx';
 import ExpenseChart from '../components/ExpenseChart.jsx';
 import IncomeExpenseChart from '../components/IncomeExpenseChart.jsx';
 import OpeningBalanceModal from '../components/OpeningBalanceModal.jsx';
+import MonthlyBudget from '../components/MonthlyBudget.jsx';
 import Icon from '../components/Icon.jsx';
 import {
   formatCurrency,
@@ -127,6 +128,9 @@ export default function Dashboard({ onAdd, onViewAll }) {
           negative={monthly.monthlySavings < 0}
         />
       </section>
+
+      {/* Monthly spending limit with progress, saved separately for each month */}
+      <MonthlyBudget />
 
       {/* Charts: monthly comparison and category breakdown */}
       <section className="charts-grid" aria-label="Financial charts">

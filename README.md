@@ -33,6 +33,8 @@ responsive: sidebar navigation on desktop, an off-canvas menu on tablet and mobi
 - Show the running balance after each transaction.
 - Filter records by Today, Yesterday, This week, This month, Specific date, Custom range or All.
 - Save every change at once and restore everything on the next visit.
+- Set a monthly spending limit, track the remaining budget and warn the user near or over the limit.
+- Give every category a clear colour and icon, everywhere it appears.
 - Let a user export all records as a JSON backup and restore them safely.
 - Show working charts and a clear dashboard in Light and Dark mode.
 - Keep the app simple to install, build and deploy.
@@ -46,9 +48,24 @@ responsive: sidebar navigation on desktop, an off-canvas menu on tablet and mobi
 - Six summary cards: Total Income, Total Expenses, Current Balance (with the opening
   balance breakdown and a **Set Opening Balance** button), Monthly Income, Monthly
   Expenses and Monthly Savings.
+- **Monthly Budget** panel with the month picker, budget, spent amount, remaining
+  amount, progress bar and a warning near or over the limit.
 - **Income vs Expenses** bar chart (last 6 months) and **Category-wise Expenses**
   doughnut chart with amounts and percentages. Income is excluded from the category chart.
 - Recent Transactions list with the latest 5 entries.
+
+### Monthly Budget
+- Enter a monthly spending limit and press **Save Budget**. Each month keeps its own
+  budget (`YYYY-MM`), so December and November can have different limits.
+- Shows **Monthly Budget**, **Spent So Far**, **Remaining**
+  (`Remaining = Monthly Budget − Monthly Expenses`) and a progress bar with the used
+  percentage.
+- Only expenses count. Income and the Opening Balance are never included.
+- Updates at once after every add, edit or delete of an expense in that month.
+- Warns when 80% or more is used, and shows an over-budget message when spending
+  passes the limit.
+- Saved in LocalStorage, restored after a refresh, and the saved budget can be edited
+  at any time. The month picker opens any month to view or change its budget.
 
 ### Transactions
 - Add, edit and delete transactions with validation and confirmation dialogs.
@@ -73,10 +90,14 @@ responsive: sidebar navigation on desktop, an off-canvas menu on tablet and mobi
 ### Categories
 - Expense: Food, Travel, Shopping, Bills, Education, Healthcare, Entertainment, Rent, Other.
 - Income: Salary, Freelance, Family Support, Gift, Other.
-- Each category has its own icon.
+- Each category has its own icon and its own soft colour (background, text and accent)
+  in Light and Dark mode.
+- The same colour and icon follow a category in the recent transactions, date-wise
+  history, table view, category filters, category-wise expense chart, transaction form
+  and the form's category dropdown.
 
 ### Data storage and safety
-- LocalStorage keeps transactions, opening balance and the theme choice.
+- LocalStorage keeps transactions, opening balance, monthly budgets and the theme choice.
 - Auto-save after every add, edit, delete, clear, restore or opening balance change.
 - Startup never writes to storage, so unreadable saved data is never overwritten.
 - Repeated ids are dropped; broken items are skipped; a raw recovery copy is kept if
@@ -86,6 +107,8 @@ responsive: sidebar navigation on desktop, an off-canvas menu on tablet and mobi
 ### Backup and restore
 - **Export backup** downloads a JSON file with the opening balance, all transactions
   (dates, categories, descriptions included) and format/version details.
+- Monthly budgets are saved separately in their own LocalStorage key and are not part
+  of the backup file. Backup and restore work as before.
 - **Restore backup** checks the file first (JSON, format, version, opening balance,
   every transaction), shows a count, and asks for confirmation before replacing records.
 - Bad files show an error message and change nothing.
@@ -121,9 +144,9 @@ No other libraries are used.
 ## 5. Screenshots
 
 All screenshots below are real captures of the running FinTrack app. They were taken
-with the same records in the browser: an opening balance of ₹10,000, 19 transactions
-from October to December 2026, total income ₹73,500, total expenses ₹34,100 and current
-balance ₹49,400.
+with the same records in the browser: an opening balance of ₹10,000, 16 transactions
+from October to December 2026, total income ₹73,500, total expenses ₹34,100, current
+balance ₹49,400 and a saved December 2026 budget of ₹30,000.
 
 ### Dashboard – Light Mode
 
@@ -131,51 +154,81 @@ balance ₹49,400.
 
 *Dashboard in Light Mode: welcome banner, six summary cards (Total Income ₹73,500,
 Total Expenses ₹34,100, Current Balance ₹49,400 with "Opening balance ₹10,000 + income −
-expenses"), the Income vs Expenses bar chart for the last 6 months, the Category-wise
-Expenses doughnut chart (₹34,100 total, Rent 70%) and the latest 5 transactions.*
+expenses"), the Monthly Budget panel, the Income vs Expenses bar chart for the last
+6 months, the Category-wise Expenses doughnut chart (₹34,100 total, Rent 70%) and the
+latest 5 transactions.*
 
 ### Dashboard – Dark Mode
 
 ![FinTrack Dashboard in Dark Mode](screenshots/02-dashboard-dark.png)
 
 *Dashboard in Dark Mode with the same records. The saved theme is applied on reload,
-and the cards, charts, tooltips and text follow the dark colour variables.*
+and the cards, budget panel, charts, tooltips and text follow the dark colour variables.*
+
+### Monthly Budget with spending progress (Light Mode)
+
+![Monthly Budget panel with spending progress in Light Mode](screenshots/03-budget-progress-light.png)
+
+*Monthly Budget panel for December 2026: budget ₹30,000, spent so far ₹28,000 (expenses
+only), remaining ₹2,000, a 93% progress bar and a warning that says the user is close to
+the budget. The edit field holds the saved budget and **Save Budget** updates it.*
+
+### Monthly Budget with spending progress (Dark Mode)
+
+![Monthly Budget panel with spending progress in Dark Mode](screenshots/04-budget-progress-dark.png)
+
+*The same budget panel in Dark Mode. The progress bar and the warning use the dark theme
+colours.*
 
 ### Transactions – Date-wise history (Light Mode)
 
-![Date-wise transaction history in Light Mode](screenshots/03-transactions-datewise-light.png)
+![Date-wise transaction history in Light Mode](screenshots/05-transactions-datewise-light.png)
 
 *Transactions page with date filter chips (All, Today, Yesterday, This week, This month,
 Specific date, Custom range), search, category, type and sort controls. The Date-wise
-view groups records by real date, newest first, and shows daily Received, Spent and Net
-Change plus the running balance after each entry (for example, Balance ₹49,400 after the
-latest expense).*
+view groups records by real date, newest first, shows daily Received, Spent and Net
+Change, the running balance after each entry, and a coloured category icon and label
+for every transaction (for example, Balance ₹49,400 after the latest expense).*
 
 ### Transactions – Date-wise history (Dark Mode)
 
-![Date-wise transaction history in Dark Mode](screenshots/04-transactions-datewise-dark.png)
+![Date-wise transaction history in Dark Mode](screenshots/06-transactions-datewise-dark.png)
 
-*The same Date-wise view in Dark Mode. Income is shown in blue/emerald tones and
-expenses in muted terracotta, using the existing theme variables.*
-
-### Analytics – Reports view (Light Mode)
-
-![Reports and analytics view](screenshots/05-analytics-reports-light.png)
-
-*Reports view: total income ₹73,500, total expenses ₹34,100 and net savings ₹39,400,
-the daily breakdown table for all 19 active days, the monthly summary bars for October,
-November and December 2026, and the Backup & restore panel at the bottom.*
+*The same Date-wise view in Dark Mode. Each category keeps its own soft colour and icon,
+and income and expense amounts keep their blue and terracotta tones.*
 
 ### Transactions – Table view (Light Mode)
 
-![Transactions table view](screenshots/06-transactions-table-light.png)
+![Transactions table view](screenshots/07-transactions-table-light.png)
 
-*Table view with all transaction details: title and note, category, date (29 Dec 2026),
-type badge, amount and edit/delete actions. On phones the table turns into cards.*
+*Table view with all transaction details: title and note, coloured category label, date
+(29 Dec 2026), type badge, amount and edit/delete actions. On phones the table turns
+into cards.*
+
+### Category-wise Expenses chart (Light Mode)
+
+![Category-wise Expenses doughnut chart in Light Mode](screenshots/08-category-chart-light.png)
+
+*Category-wise Expenses doughnut chart with total spent ₹34,100. Every slice, icon,
+name, percentage and amount uses the same category colour, and income is excluded.*
+
+### Category-wise Expenses chart (Dark Mode)
+
+![Category-wise Expenses doughnut chart in Dark Mode](screenshots/09-category-chart-dark.png)
+
+*The same chart in Dark Mode. The slices and labels switch to the dark category colours.*
+
+### Analytics – Reports view (Light Mode)
+
+![Reports and analytics view](screenshots/10-reports-light.png)
+
+*Reports view: total income ₹73,500, total expenses ₹34,100 and net savings ₹39,400,
+the daily breakdown table for all 16 active days, the monthly summary bars for October,
+November and December 2026, and the Backup & restore panel at the bottom.*
 
 ### Opening Balance dialog
 
-![Opening Balance modal](screenshots/07-opening-balance-modal.png)
+![Opening Balance modal](screenshots/11-opening-balance-modal.png)
 
 *The Opening Balance dialog, opened from the Current Balance card. It shows the saved
 value (₹10,000) and explains that this amount is added to Current Balance only and is
@@ -183,28 +236,36 @@ not counted as income. Saving updates Current Balance and the running balance at
 
 ### Mobile – Dashboard (Light Mode, 390 px wide)
 
-![FinTrack dashboard on a phone in Light Mode](screenshots/08-mobile-dashboard-light.png)
+![FinTrack dashboard on a phone in Light Mode](screenshots/12-mobile-dashboard-light.png)
 
 *Phone layout (390 × 844): off-canvas menu button, compact "Add" button, stacked summary
-cards and a full-width Quick Add button. No horizontal scroll.*
+cards, the Monthly Budget panel with three compact stats and a full-width Quick Add
+button. No horizontal scroll.*
+
+### Mobile – Monthly Budget (Light Mode, 390 px wide)
+
+![Monthly Budget panel on a phone](screenshots/13-mobile-budget-light.png)
+
+*Monthly Budget panel on a phone: month picker, three stats side by side, progress bar,
+warning message, input and full-width **Save Budget** button.*
 
 ### Mobile – Transactions date-wise (Light Mode, 390 px wide)
 
-![FinTrack transactions on a phone](screenshots/09-mobile-transactions-light.png)
+![FinTrack transactions on a phone](screenshots/14-mobile-transactions-light.png)
 
 *Phone layout of the Transactions page: filter chips wrap, controls stack, and each
-date group stays readable with its daily totals.*
+date group stays readable with its daily totals and coloured category labels.*
 
 ### Tablet – Dashboard (Light Mode, 820 px wide)
 
-![FinTrack dashboard on a tablet](screenshots/10-tablet-dashboard-light.png)
+![FinTrack dashboard on a tablet](screenshots/15-tablet-dashboard-light.png)
 
-*Tablet layout (820 × 1180): summary cards in three columns, full-width charts stacked
-below, and the same blue theme.*
+*Tablet layout (820 × 1180): summary cards in three columns, the Monthly Budget panel,
+full-width charts stacked below, and the same blue theme.*
 
 ### Mobile – Dashboard (Dark Mode, 390 px wide)
 
-![FinTrack dashboard on a phone in Dark Mode](screenshots/11-mobile-dashboard-dark.png)
+![FinTrack dashboard on a phone in Dark Mode](screenshots/16-mobile-dashboard-dark.png)
 
 *Phone layout in Dark Mode. The theme choice is saved in the browser and restored on
 the next visit.*
@@ -255,7 +316,10 @@ npx vercel@latest deploy --prod --yes --name fintrack
 
 The production site was checked in a browser after deployment: page load, add income
 ₹500 and expense ₹200, opening balance ₹10,000, Current Balance ₹10,300, reload,
-theme restore, edit, delete, backup export and backup restore all worked there.
+theme restore, edit, delete, backup export and backup restore all worked there. The
+updated production build was checked the same way: Monthly Budget save and restore
+after refresh, budget warnings, category colours in Light and Dark mode, the mobile
+layout, opening balance, date-wise tracking and backup export.
 
 ---
 
@@ -287,6 +351,7 @@ FinTrack/
 │   │   ├── OpeningBalanceModal.jsx # Set / edit the Opening Balance
 │   │   ├── BackupRestore.jsx       # Export / restore a JSON backup file
 │   │   ├── RecentTransactions.jsx  # Latest 5 transactions on the dashboard
+│   │   ├── MonthlyBudget.jsx       # Monthly spending limit, progress and warning
 │   │   ├── ExpenseChart.jsx        # Chart.js doughnut + category list
 │   │   ├── IncomeExpenseChart.jsx  # Chart.js bar chart (last 6 months)
 │   │   ├── ConfirmDialog.jsx       # Delete / clear / restore confirmation
@@ -300,7 +365,7 @@ FinTrack/
 │   │   ├── chartTheme.js           # Theme CSS variables for Chart.js colours
 │   │   ├── storage.js              # LocalStorage read/write, validation, backup helpers
 │   │   ├── dateTracking.js         # Date filters, grouping, running balance, monthly totals
-│   │   └── categories.js           # Expense and income categories
+│   │   └── categories.js           # Expense and income categories + colour classes
 │   └── styles/
 │       ├── global.css              # Theme tokens, base, sidebar, modals, forms, toasts
 │       ├── dashboard.css           # Hero, summary cards, charts, recent list
@@ -325,6 +390,10 @@ FinTrack/
 | Running balance | Opening Balance + cumulative income − cumulative expenses, in date order |
 | Category breakdown | Expense totals by category, largest first (income excluded) |
 | Monthly series | Income and expense totals for each of the last 6 months |
+| Monthly Budget | Saved spending limit for the selected month (`YYYY-MM`) |
+| Spent So Far | Sum of expenses in the selected month (income and opening balance excluded) |
+| Remaining Budget | Monthly Budget − Monthly Expenses (shown as over budget when negative) |
+| Budget progress | Spent ÷ Budget × 100; warning at 80% or more, over budget above 100% |
 
 All sums are rounded to 2 decimals with `roundCurrency` to avoid floating point noise.
 
@@ -338,15 +407,18 @@ Keys used (`src/utils/storage.js`, `src/context/ThemeContext.jsx`):
 |---|---|
 | `fintrack-transactions` | JSON array of transactions: `id`, `title`, `amount`, `type`, `category`, `date`, `description`, `createdAt` |
 | `fintrack-opening-balance` | JSON number, default `0` |
+| `fintrack-budgets` | JSON object of monthly budgets, for example `{ "2026-12": 30000 }` |
 | `fintrack-theme` | `"light"` or `"dark"` |
 | `fintrack-recovery-transactions` | Raw copy of unreadable transaction data (kept once) |
 | `fintrack-recovery-opening-balance` | Raw copy of unreadable opening balance data (kept once) |
+| `fintrack-recovery-budgets` | Raw copy of unreadable budget data (kept once) |
 
 - **Startup:** lazy `useState` initializers call `readTransactions()` and
   `readOpeningBalance()`. Valid data is used as-is. Unreadable data is left in storage
   and also copied to a recovery key; startup does not save, so nothing is overwritten.
 - **Saving:** `useEffect` saves the transaction list after every add, edit, delete,
-  clear or restore, and saves the opening balance whenever it changes.
+  clear or restore, saves the opening balance whenever it changes, and saves the monthly
+  budgets whenever one is set or edited.
 - **Safety:** `JSON.parse` and `JSON.stringify` use `try/catch`; each item is checked for
   required fields and a real date; repeated ids are dropped; old demo ids (`sample-*`)
   are ignored.
@@ -378,6 +450,13 @@ Keys used (`src/utils/storage.js`, `src/context/ThemeContext.jsx`):
 - [x] Opening Balance can be set, edited and refreshed; it is never counted as income.
 - [x] Current Balance = Opening Balance + Total Income − Total Expenses.
 - [x] Monthly totals and savings correct (Opening Balance not included).
+- [x] Monthly budget saves per month, restores after refresh and can be edited.
+- [x] Budget counts only expenses; income and opening balance are excluded.
+- [x] Budget updates after add, edit and delete; it warns at 80% and shows over budget
+      above 100%.
+- [x] Category colours and icons match across dashboard, history, table, filters, chart
+      and transaction form.
+- [x] Budget panel and category colours checked in Light and Dark mode.
 - [x] Date-wise history: newest date first, daily totals and running balance correct.
 - [x] All date presets, search, category/type filters and sorting work.
 - [x] Reports: totals, daily table and monthly summary correct.

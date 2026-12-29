@@ -242,6 +242,170 @@
   color: var(--color-terracotta);
 }
 
+/* ---------- Monthly budget panel ---------- */
+
+.budget-panel__head {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+.budget-panel__month-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.budget-panel__month {
+  width: 172px;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+}
+
+.budget-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.budget-stat {
+  min-width: 0;
+  padding: 13px 15px;
+  background-color: var(--color-surface-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.budget-stat__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.budget-stat__value {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.9vw, 23px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.budget-stat__value.is-negative {
+  color: var(--color-expense-ink);
+}
+
+.budget-stat__hint {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--color-muted);
+}
+
+.budget-progress {
+  margin-top: 14px;
+}
+
+.budget-progress__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-progress__track {
+  height: 10px;
+  overflow: hidden;
+  background-color: var(--color-chip-bg);
+  border-radius: 999px;
+}
+
+.budget-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--color-emerald);
+  transition: width 260ms ease, background-color var(--transition);
+}
+
+/* Status colors reuse the existing theme tokens: blue, amber, terracotta */
+.budget-progress__fill--warning {
+  background-color: var(--color-amber);
+}
+
+.budget-progress__fill--over {
+  background-color: var(--color-terracotta);
+}
+
+.budget-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 13px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+.budget-alert--ok {
+  color: var(--color-emerald-dark);
+  background-color: var(--color-emerald-soft);
+}
+
+.budget-alert--warning {
+  color: var(--color-amber);
+  background-color: var(--color-amber-soft);
+}
+
+.budget-alert--over {
+  color: var(--color-expense-ink);
+  background-color: var(--color-terracotta-soft);
+}
+
+.budget-hint {
+  margin-top: 12px;
+  padding: 10px 13px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-muted);
+  background-color: var(--color-empty-bg);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 12px;
+}
+
+.budget-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.budget-form__field {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.budget-form .btn {
+  flex-shrink: 0;
+}
+
 /* ---------- Charts ---------- */
 
 .charts-grid {
@@ -330,17 +494,23 @@
   border-bottom: none;
 }
 
-.category-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+.category-list__icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  /* Category colors come from the .cat-* class on the same element. */
+  color: var(--cat-ink, var(--color-chip-ink));
+  background-color: var(--cat-bg, var(--color-icon-bg));
 }
 
 .category-list__name {
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: var(--cat-ink, var(--color-ink));
 }
 
 .category-list__percent {
@@ -386,14 +556,10 @@
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  color: var(--color-chip-ink);
-  background-color: var(--color-icon-bg);
+  /* Category colors come from the .cat-* class on the same element. */
+  color: var(--cat-ink, var(--color-chip-ink));
+  background-color: var(--cat-bg, var(--color-icon-bg));
   border-radius: 12px;
-}
-
-.recent-item__icon--income {
-  color: var(--color-emerald);
-  background-color: var(--color-emerald-soft);
 }
 
 .recent-item__info {
@@ -413,10 +579,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 6px;
-  margin-top: 2px;
+  gap: 3px 6px;
+  margin-top: 3px;
   font-size: 12.5px;
   color: var(--color-muted);
+}
+
+/* The category label in the recent list uses the same colored pill as history */
+.recent-item__meta .category-pill {
+  padding: 2px 9px;
+  font-size: 11.5px;
 }
 
 .recent-item__amount {

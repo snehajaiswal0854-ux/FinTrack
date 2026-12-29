@@ -4,11 +4,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import {
   readTransactions,
   readOpeningBalance,
+  readBudgets,
   saveTransactions,
   saveOpeningBalance,
+  saveBudgets,
   buildBackup,
 } from '../utils/storage.js';
-import { roundCurrency } from '../utils/calculations.js';
+import { formatMonthLabel, roundCurrency } from '../utils/calculations.js';
 
 const ExpenseContext = createContext(null);
 
@@ -23,6 +25,7 @@ export function ExpenseProvider({ children }) {
   const [initialData] = useState(() => ({
     transactions: readTransactions(),
     openingBalance: readOpeningBalance(),
+    budgets: readBudgets(),
   }));
 
   // A fresh start has no transactions at all.
@@ -33,6 +36,10 @@ export function ExpenseProvider({ children }) {
   const [openingBalance, setOpeningBalanceAmount] = useState(
     () => initialData.openingBalance.openingBalance
   );
+
+  // Monthly budgets: one spending limit per month, keyed by "YYYY-MM".
+  // It lives in its own LocalStorage key and never touches the transactions.
+  const [budgets, setBudgets] = useState(() => initialData.budgets.budgets);
 
   // Toast notifications shown by the <Toasts /> component.
   const [notifications, setNotifications] = useState([]);
@@ -53,6 +60,12 @@ export function ExpenseProvider({ children }) {
     if (initialData.openingBalance.unreadable && !userChangedRef.current) return;
     saveOpeningBalance(openingBalance);
   }, [openingBalance, initialData]);
+
+  // Save the monthly budgets whenever they change.
+  useEffect(() => {
+    if (initialData.budgets.unreadable && !userChangedRef.current) return;
+    saveBudgets(budgets);
+  }, [budgets, initialData]);
 
   // Remove one notification from the list.
   const dismissNotification = useCallback((id) => {
@@ -77,6 +90,20 @@ export function ExpenseProvider({ children }) {
       userChangedRef.current = true;
       setOpeningBalanceAmount(safeAmount);
       notify('Opening balance saved.');
+    },
+    [notify]
+  );
+
+  // Set or edit the budget for one month ("YYYY-MM").
+  const setMonthlyBudget = useCallback(
+    (monthKey, value) => {
+      const amount = Number(value);
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      const safeAmount = roundCurrency(amount);
+      userChangedRef.current = true;
+      setBudgets((previous) => ({ ...previous, [monthKey]: safeAmount }));
+      const label = formatMonthLabel(monthKey);
+      notify(label ? `Budget saved for ${label}.` : 'Budget saved.');
     },
     [notify]
   );
@@ -166,6 +193,7 @@ export function ExpenseProvider({ children }) {
     () => ({
       transactions,
       openingBalance,
+      budgets,
       notifications,
       notify,
       dismissNotification,
@@ -174,12 +202,14 @@ export function ExpenseProvider({ children }) {
       deleteTransaction,
       clearAllTransactions,
       setOpeningBalance,
+      setMonthlyBudget,
       exportData,
       restoreData,
     }),
     [
       transactions,
       openingBalance,
+      budgets,
       notifications,
       notify,
       dismissNotification,
@@ -188,6 +218,7 @@ export function ExpenseProvider({ children }) {
       deleteTransaction,
       clearAllTransactions,
       setOpeningBalance,
+      setMonthlyBudget,
       exportData,
       restoreData,
     ]

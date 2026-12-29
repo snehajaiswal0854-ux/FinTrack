@@ -8,7 +8,7 @@ import DateWiseHistory from '../components/DateWiseHistory.jsx';
 import FinancialReports from '../components/FinancialReports.jsx';
 import BackupRestore from '../components/BackupRestore.jsx';
 import Icon from '../components/Icon.jsx';
-import { ALL_CATEGORIES } from '../utils/categories.js';
+import { ALL_CATEGORIES, getCategoryClass } from '../utils/categories.js';
 import { sortTransactionsByDate } from '../utils/calculations.js';
 import {
   DATE_PRESETS,
@@ -198,7 +198,9 @@ export default function Transactions({ onAdd, onEdit, onRequestDelete }) {
             </label>
             <select
               id="filter-category"
-              className="select"
+              className={`select category-select ${
+                filters.category !== 'all' ? getCategoryClass(filters.category) : ''
+              }`}
               value={filters.category}
               onChange={(event) => updateFilter('category', event.target.value)}
             >
