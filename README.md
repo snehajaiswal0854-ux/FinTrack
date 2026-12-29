@@ -81,6 +81,10 @@ responsive: sidebar navigation on desktop, an off-canvas menu on tablet and mobi
   - **Table**: flat list with all details and actions.
   - **Reports**: total income, total expenses and net savings, a daily breakdown table
     and a monthly summary with income and expense bars.
+  - **Expense Statement**: generate an expense statement for a selected month or any
+    custom date range, with quick filters (today, yesterday, last 2/7/30 days, this
+    week, this month), category-wise spending breakdown, daily spending totals,
+    date-wise expense transactions and a downloadable PDF.
 
 ### Opening Balance
 - Money the user already owns. Stored under its own LocalStorage key.

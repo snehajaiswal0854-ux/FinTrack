@@ -2,7 +2,7 @@
 // Shows totals, a day-by-day breakdown and a monthly income vs expense summary.
 
 import Icon from './Icon.jsx';
-import MonthlyStatement from './MonthlyStatement.jsx';
+import ExpenseStatement from './ExpenseStatement.jsx';
 import { formatCurrency, getTotals, roundCurrency } from '../utils/calculations.js';
 import { getMonthlySummaries, groupTransactionsByDate } from '../utils/dateTracking.js';
 
@@ -30,7 +30,7 @@ export default function FinancialReports({
           Add Transaction
         </button>
       </div>
-      <MonthlyStatement transactions={transactions} openingBalance={openingBalance} />
+      <ExpenseStatement transactions={transactions} />
     </>
   );
   }
@@ -186,7 +186,7 @@ export default function FinancialReports({
           </section>
         </>
       )}
-      <MonthlyStatement transactions={transactions} openingBalance={openingBalance} />
+      <ExpenseStatement transactions={transactions} />
     </div>
   );
 }

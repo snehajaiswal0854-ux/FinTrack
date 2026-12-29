@@ -3,6 +3,7 @@
 // Categories used for expense transactions.
 export const EXPENSE_CATEGORIES = [
   'Food',
+  'Groceries',
   'Travel',
   'Shopping',
   'Bills',
@@ -27,6 +28,7 @@ export function getCategoriesForType(type) {
 // Slugs used by the color styles in global.css (for example "family-support").
 const KNOWN_CATEGORY_SLUGS = new Set([
   'food',
+  'groceries',
   'travel',
   'shopping',
   'education',

@@ -1203,13 +1203,14 @@ svg {
    translucent backgrounds so labels stay readable on dark cards. */
 
 .cat-food { --cat-accent: #d97a2b; --cat-bg: #fdeeda; --cat-ink: #9a4a12; }
+.cat-groceries { --cat-accent: #d4a017; --cat-bg: #fdf6d8; --cat-ink: #8a6d0b; }
 .cat-travel { --cat-accent: #3b82c4; --cat-bg: #e4effb; --cat-ink: #1e5a9c; }
 .cat-shopping { --cat-accent: #7a57c2; --cat-bg: #efe8fb; --cat-ink: #5b3a9e; }
 .cat-education { --cat-accent: #2a97aa; --cat-bg: #e1f4f6; --cat-ink: #12657a; }
 .cat-healthcare { --cat-accent: #cc5a7c; --cat-bg: #fce5ea; --cat-ink: #a13554; }
 .cat-entertainment { --cat-accent: #8d47bd; --cat-bg: #f0e4f8; --cat-ink: #6b2f95; }
 .cat-bills { --cat-accent: #c08a20; --cat-bg: #fbf0d8; --cat-ink: #855c12; }
-.cat-rent { --cat-accent: #9a6f4d; --cat-bg: #f2e9e1; --cat-ink: #6f4d30; }
+.cat-rent { --cat-accent: #2a9d8f; --cat-bg: #e0f4f1; --cat-ink: #1a6b62; }
 .cat-salary { --cat-accent: #3f8a61; --cat-bg: #e2f1e6; --cat-ink: #2a6844; }
 .cat-freelance { --cat-accent: #5b6ac9; --cat-bg: #e7e9fb; --cat-ink: #39469c; }
 .cat-family-support { --cat-accent: #2f9488; --cat-bg: #def2ee; --cat-ink: #1b6b62; }
@@ -1217,13 +1218,14 @@ svg {
 .cat-other { --cat-accent: #75849c; --cat-bg: #e9eef4; --cat-ink: #46546b; }
 
 [data-theme='dark'] .cat-food { --cat-accent: #eda45f; --cat-bg: rgba(217, 122, 43, 0.22); --cat-ink: #f7c796; }
+[data-theme='dark'] .cat-groceries { --cat-accent: #e8c547; --cat-bg: rgba(212, 160, 23, 0.22); --cat-ink: #f5e0a3; }
 [data-theme='dark'] .cat-travel { --cat-accent: #77b0ec; --cat-bg: rgba(59, 130, 196, 0.24); --cat-ink: #b6d5f6; }
 [data-theme='dark'] .cat-shopping { --cat-accent: #a98ee2; --cat-bg: rgba(122, 87, 194, 0.26); --cat-ink: #d3c1f3; }
 [data-theme='dark'] .cat-education { --cat-accent: #62c2d2; --cat-bg: rgba(42, 151, 170, 0.24); --cat-ink: #a9e2eb; }
 [data-theme='dark'] .cat-healthcare { --cat-accent: #ec93ab; --cat-bg: rgba(204, 90, 124, 0.24); --cat-ink: #f6bfcf; }
 [data-theme='dark'] .cat-entertainment { --cat-accent: #bc8be0; --cat-bg: rgba(141, 71, 189, 0.26); --cat-ink: #e1c7f4; }
 [data-theme='dark'] .cat-bills { --cat-accent: #e0b665; --cat-bg: rgba(192, 138, 32, 0.24); --cat-ink: #f1d7a3; }
-[data-theme='dark'] .cat-rent { --cat-accent: #c39d7d; --cat-bg: rgba(154, 111, 77, 0.26); --cat-ink: #e2c9b3; }
+[data-theme='dark'] .cat-rent { --cat-accent: #5ec4b6; --cat-bg: rgba(42, 157, 143, 0.24); --cat-ink: #a8e4dc; }
 [data-theme='dark'] .cat-salary { --cat-accent: #74c196; --cat-bg: rgba(63, 138, 97, 0.24); --cat-ink: #b2e1c5; }
 [data-theme='dark'] .cat-freelance { --cat-accent: #98a5ec; --cat-bg: rgba(91, 106, 201, 0.26); --cat-ink: #c6cdf7; }
 [data-theme='dark'] .cat-family-support { --cat-accent: #68c7bb; --cat-bg: rgba(47, 148, 136, 0.24); --cat-ink: #a9e4dc; }

@@ -24,7 +24,7 @@ function getGreeting() {
   return 'Good evening';
 }
 
-export default function Dashboard({ onAdd, onViewAll }) {
+export default function Dashboard({ onAdd, onViewAll, onViewExpenseStatement }) {
   const { transactions, openingBalance } = useExpenses();
   const [openingModalOpen, setOpeningModalOpen] = useState(false);
 
@@ -131,6 +131,28 @@ export default function Dashboard({ onAdd, onViewAll }) {
 
       {/* Monthly spending limit with progress, saved separately for each month */}
       <MonthlyBudget />
+
+      {/* Quick access to the Expense Statement */}
+      <section className="panel section-gap" aria-label="Expense statement">
+        <header className="panel__head">
+          <div>
+            <h2 className="panel__title">Expense Statement</h2>
+            <p className="panel__subtitle">Understand where your money goes.</p>
+          </div>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={onViewExpenseStatement}
+          >
+            <Icon name="bars" size={16} />
+            View Expense Statement
+          </button>
+        </header>
+        <p className="expense-statement-card__text">
+          Generate a statement for any month or custom date range, with category
+          breakdown, daily totals and a downloadable PDF.
+        </p>
+      </section>
 
       {/* Charts: monthly comparison and category breakdown */}
       <section className="charts-grid" aria-label="Financial charts">

@@ -1,7 +1,7 @@
 // FinTrack – Transactions page: date-wise history, table view and reports.
 // Search, filters and sorting stay the same for every view.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useExpenses } from '../context/ExpenseContext.jsx';
 import TransactionTable from '../components/TransactionTable.jsx';
 import DateWiseHistory from '../components/DateWiseHistory.jsx';
@@ -35,10 +35,15 @@ const VIEWS = [
   { id: 'reports', label: 'Reports', icon: 'bars' },
 ];
 
-export default function Transactions({ onAdd, onEdit, onRequestDelete }) {
+export default function Transactions({ onAdd, onEdit, onRequestDelete, initialView }) {
   const { transactions, openingBalance } = useExpenses();
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [view, setView] = useState('datewise');
+  const [view, setView] = useState(initialView || 'datewise');
+
+  // Keep the active view in sync when navigation asks for a specific view.
+  useEffect(() => {
+    if (initialView) setView(initialView);
+  }, [initialView]);
 
   // Update one filter field without touching the others.
   const updateFilter = (field, value) => {

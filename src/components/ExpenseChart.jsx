@@ -48,11 +48,14 @@ export default function ExpenseChart() {
         datasets: [
           {
             data: breakdown.map((item) => item.amount),
-            backgroundColor: breakdown.map(
-              (item, index) =>
-                colors.categoryColors[getCategorySlug(item.category)] ||
-                colors.palette[index % colors.palette.length]
-            ),
+            backgroundColor: breakdown.map((item, index) => {
+              const slug = getCategorySlug(item.category);
+              const dedicated =
+                slug !== 'other' || item.category.toLowerCase() === 'other'
+                  ? colors.categoryColors[slug]
+                  : '';
+              return dedicated || colors.fallbackPalette[index % colors.fallbackPalette.length];
+            }),
             borderColor: colors.sliceBorder,
             borderWidth: 3,
             hoverOffset: 6,

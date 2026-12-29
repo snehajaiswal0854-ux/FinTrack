@@ -14,29 +14,47 @@ import { useExpenses } from './context/ExpenseContext.jsx';
 import { formatCurrency } from './utils/calculations.js';
 
 // Two tiny pages, so a simple hash (#/transactions) is enough for navigation.
-function getPageFromHash() {
-  return window.location.hash === '#/transactions' ? 'transactions' : 'dashboard';
+// An optional second segment picks the Transactions view (e.g. reports).
+function getRouteFromHash() {
+  const hash = window.location.hash;
+  if (hash.startsWith('#/transactions')) {
+    const parts = hash.replace(/^#\/?/, '').split('/');
+    const view = parts[1] === 'reports' ? 'reports' : 'datewise';
+    return { page: 'transactions', view };
+  }
+  return { page: 'dashboard', view: 'datewise' };
 }
 
 export default function App() {
   const { deleteTransaction, clearAllTransactions } = useExpenses();
 
-  const [page, setPage] = useState(getPageFromHash);
+  const initialRoute = getRouteFromHash();
+  const [page, setPage] = useState(initialRoute.page);
+  const [transactionsView, setTransactionsView] = useState(initialRoute.view);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [formState, setFormState] = useState({ open: false, editing: null });
   const [confirmState, setConfirmState] = useState(null);
 
   // Keep the page in sync when the hash changes (for example browser back button).
   useEffect(() => {
-    const handleHashChange = () => setPage(getPageFromHash());
+    const handleHashChange = () => {
+      const route = getRouteFromHash();
+      setPage(route.page);
+      setTransactionsView(route.view);
+    };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
   // Switch page, update the hash and close the mobile sidebar.
-  const navigate = useCallback((nextPage) => {
-    window.location.hash = nextPage === 'transactions' ? '#/transactions' : '#/';
+  const navigate = useCallback((nextPage, view = 'datewise') => {
+    if (nextPage === 'transactions') {
+      window.location.hash = view === 'reports' ? '#/transactions/reports' : '#/transactions';
+    } else {
+      window.location.hash = '#/';
+    }
     setPage(nextPage);
+    setTransactionsView(view);
     setSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -112,12 +130,17 @@ export default function App() {
 
         <main className="page-content">
           {page === 'dashboard' ? (
-            <Dashboard onAdd={openAddForm} onViewAll={() => navigate('transactions')} />
+            <Dashboard
+              onAdd={openAddForm}
+              onViewAll={() => navigate('transactions')}
+              onViewExpenseStatement={() => navigate('transactions', 'reports')}
+            />
           ) : (
             <Transactions
               onAdd={openAddForm}
               onEdit={openEditForm}
               onRequestDelete={requestDelete}
+              initialView={transactionsView}
             />
           )}
         </main>
